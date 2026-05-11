@@ -1070,46 +1070,68 @@ function createGame() {
     clampCell(Math.floor(x / cellW), Math.floor(y / cellH));
 
   function aStar(start, goal) {
-    const open = [start];
+    const openHeap = new MinHeap();
     const came = new Map();
     const g = new Map();
-    const f = new Map();
-    const h = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
-    const key = (c) => cellKey(c.x, c.y);
-    came.set(key(start), null);
-    g.set(key(start), 0);
-    f.set(key(start), h(start, goal));
-    while (open.length) {
-      open.sort((a, b) => (f.get(key(a)) ?? 1e9) - (f.get(key(b)) ?? 1e9));
-      const cur = open.shift();
+    
+    const getKey = (x, y) => (y << 16) | x; 
+    
+    const h = (ax, ay, bx, by) => Math.abs(ax - bx) + Math.abs(ay - by);
+    
+    const startKey = getKey(start.x, start.y);
+    g.set(startKey, 0);
+    
+    openHeap.push({ 
+      x: start.x, 
+      y: start.y, 
+      f: h(start.x, start.y, goal.x, goal.y) 
+    });
+
+    const dirsX = [1, -1, 0, 0];
+    const dirsY = [0, 0, 1, -1];
+
+    while (openHeap.length > 0) {
+      const cur = openHeap.pop();
+      
       if (cur.x === goal.x && cur.y === goal.y) {
         const path = [];
-        let node = cur;
-        while (node) {
-          path.push(node);
-          node = came.get(key(node));
+        let currKey = getKey(cur.x, cur.y);
+        let pathNode = { x: cur.x, y: cur.y };
+        
+        while (came.has(currKey)) {
+          path.push(pathNode);
+          const parentCoord = came.get(currKey);
+          currKey = getKey(parentCoord.x, parentCoord.y);
+          pathNode = { x: parentCoord.x, y: parentCoord.y };
         }
+        path.push({ x: start.x, y: start.y });
         return path.reverse();
       }
-      const nexts = [
-        { x: cur.x + 1, y: cur.y },
-        { x: cur.x - 1, y: cur.y },
-        { x: cur.x, y: cur.y + 1 },
-        { x: cur.x, y: cur.y - 1 },
-      ].filter((c) => !blocked(c.x, c.y));
-      for (const next of nexts) {
-        const nk = key(next);
-        const tentative = (g.get(key(cur)) ?? 0) + 1;
-        if (!g.has(nk) || tentative < g.get(nk)) {
-          came.set(nk, cur);
-          g.set(nk, tentative);
-          f.set(nk, tentative + h(next, goal));
-          if (!open.some((c) => c.x === next.x && c.y === next.y))
-            open.push(next);
+
+      const curKey = getKey(cur.x, cur.y);
+      const curG = g.get(curKey);
+
+      for (let i = 0; i < 4; i++) {
+        const nx = cur.x + dirsX[i];
+        const ny = cur.y + dirsY[i];
+
+        if (blocked(nx, ny)) continue;
+
+        const nKey = getKey(nx, ny);
+        const tentativeG = curG + 1;
+
+        if (!g.has(nKey) || tentativeG < g.get(nKey)) {
+          came.set(nKey, { x: cur.x, y: cur.y });
+          g.set(nKey, tentativeG);
+          
+          const fScore = tentativeG + h(nx, ny, goal.x, goal.y);
+          
+          openHeap.push({ x: nx, y: ny, f: fScore });
         }
       }
     }
-    return null;
+    
+    return null; // Jalur tidak ditemukan
   }
 
   function generateArena() {
