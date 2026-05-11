@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voidfront — Settings</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      input[type=range] { accent-color: var(--accent); width: 150px; }
+      .control-row { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+      .control-row label { color:var(--muted); font-size:13px; }
+      .section-head { font-size:14px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:20px 0 12px; font-weight:bold; }
+      .section-head:first-child { margin-top:0; }
+    </style>
+  </head>
+  <body data-page="settings">
+    <main class="game-shell">
+      <header class="game-topbar">
+        <button class="game-nav-btn" onclick="location.href='index.html'" style="padding:6px 16px">&#8592; Menu</button>
+        <div class="game-topbar-title">SETTINGS</div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)">
+          <span><b id="accountName" style="color:var(--accent)">Pilot</b></span>
+          <span>Coins <b id="walletCoins" style="color:var(--gold)">0</b></span>
+          <input id="accountInput" type="text" maxlength="18" placeholder="Pilot name" style="width:130px;padding:6px 10px;font-size:12px" />
+          <button id="loadAccountBtn" style="padding:6px 14px;font-size:12px;border-radius:8px">Load</button>
+        </div>
+      </header>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <article class="panel settings-card" style="padding:20px 24px">
+            <div class="section-head">Audio</div>
+            <div class="control-row">
+              <label for="volumeSlider">Master Volume</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" />
+                <span id="volumeLabel" style="min-width:38px;color:var(--text);font-size:13px">70%</span>
+              </div>
+            </div>
+
+            <div class="section-head">Difficulty</div>
+            <div class="control-row">
+              <label for="difficultySelect">Mode</label>
+              <select id="difficultySelect" style="font-size:12px;padding:6px 10px">
+                <option value="relaxed">Relaxed</option>
+                <option value="normal">Normal</option>
+                <option value="veteran">Veteran</option>
+              </select>
+            </div>
+
+            <div class="section-head">Account</div>
+            <div class="settings-actions">
+              <button id="resetProfileBtn" type="button" class="secondary">Reset This Account</button>
+            </div>
+            <div id="settingsStatus" style="margin-top:10px;font-size:13px;color:var(--accent)">Changes save automatically.</div>
+          </article>
+
+          <article class="panel settings-card" style="padding:20px 24px">
+            <div class="section-head">Algorithms Used</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.9">
+              <div>• <b style="color:var(--text)">A*</b> pathfinding — enemy navigation &amp; missiles</div>
+              <div>• <b style="color:var(--text)">Kruskal's MST</b> — procedural map generation</div>
+              <div>• <b style="color:var(--text)">Boids</b> flocking — drone swarm movement</div>
+            </div>
+          </article>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <article class="panel settings-card" style="padding:20px 24px">
+            <div class="section-head">Keybinds</div>
+            <div id="keybindTable"></div>
+          </article>
+
+          <article class="panel settings-card" style="padding:20px 24px">
+            <div class="section-head">Default Controls</div>
+            <div style="font-size:13px;color:var(--muted);line-height:2">
+              <div><b style="color:var(--text);display:inline-block;width:80px">WASD</b> Move</div>
+              <div><b style="color:var(--text);display:inline-block;width:80px">Mouse</b> Aim</div>
+              <div><b style="color:var(--text);display:inline-block;width:80px">Click</b> Fire</div>
+              <div><b style="color:var(--text);display:inline-block;width:80px">R</b> Reload</div>
+              <div><b style="color:var(--text);display:inline-block;width:80px">Q / E</b> Active skills</div>
+              <div><b style="color:var(--text);display:inline-block;width:80px">Esc / P</b> Pause</div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div style="display:none"><span id="bestScore"></span><span id="bestWave"></span></div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voidfront — Skill Tree</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="attributes">
+    <main class="game-shell">
+      <header class="game-topbar">
+        <button class="game-nav-btn" onclick="location.href='index.html'" style="padding:6px 16px">&#8592; Menu</button>
+        <div class="game-topbar-title">SKILL TREE</div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)">
+          <span><b id="accountName" style="color:var(--accent)">Pilot</b></span>
+          <span><b id="skillScore" style="color:var(--gold)">Lv.1</b></span>
+          <span>Unlocked <b id="skillCount" style="color:var(--gold)">0</b>/24</span>
+          <input id="accountInput" type="text" maxlength="18" placeholder="Pilot name" style="width:130px;padding:6px 10px;font-size:12px" />
+          <button id="loadAccountBtn" style="padding:6px 14px;font-size:12px;border-radius:8px">Load</button>
+        </div>
+      </header>
+
+      <article class="panel" style="margin-bottom:16px;padding:14px 18px">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:11px;color:var(--muted);letter-spacing:.1em;margin-bottom:4px">XP PROGRESS</div>
+            <div class="skill-path" style="width:220px">
+              <span id="skillProgress" style="display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--gold),#ffb300)"></span>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--muted)"><span id="nextUnlock">Earn XP to level up</span></div>
+        </div>
+        <p style="margin:10px 0 0;font-size:12px;color:var(--muted)">
+          Kill enemies and clear waves to earn XP → Level Up → Skill Points (SP). Use SP to unlock skills below.
+          Assign active skills to Q/E slots and passive skills to P1/P2.
+        </p>
+      </article>
+
+      <article class="panel tree-card">
+        <div class="tree-board" id="skillTree"></div>
+      </article>
+
+      <!-- Hidden compat -->
+      <div style="display:none">
+        <span id="walletCoins"></span><span id="bestScore"></span><span id="bestWave"></span>
+        <span id="skillScore2"></span>
+      </div>
+    </main>
+
+    <!-- Reset Skill Tree Confirmation Modal -->
+    <div id="resetSkillModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:200;align-items:center;justify-content:center">
+      <div style="background:rgba(5,8,20,0.97);border:1px solid rgba(255,104,125,0.45);border-radius:18px;
+        padding:32px 36px;max-width:380px;width:calc(100% - 48px);text-align:center;font-family:Inter,system-ui,sans-serif">
+        <div style="font-size:20px;font-weight:bold;color:#ff687d;margin-bottom:12px;letter-spacing:.06em">RESET SKILL TREE?</div>
+        <p style="color:#9db1d2;font-size:13px;line-height:1.65;margin:0 0 8px">
+          All unlocked skills will be refunded as Skill Points.<br>
+          Active and passive slot assignments will be cleared.
+        </p>
+        <p style="color:#ffd36d;font-size:13px;font-weight:bold;margin:0 0 24px">Cost: 500 Coins</p>
+        <div style="display:flex;gap:12px">
+          <button id="resetSkillCancel"
+            style="flex:1;padding:10px;border-radius:9px;cursor:pointer;
+              background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+              color:#9db1d2;font-size:13px;font-family:inherit">Cancel</button>
+          <button id="resetSkillConfirm"
+            style="flex:1;padding:10px;border-radius:9px;cursor:pointer;
+              background:rgba(255,104,125,0.15);border:1px solid #ff687d;
+              color:#ff687d;font-size:13px;font-weight:bold;font-family:inherit">Confirm Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      document.getElementById('resetSkillCancel').addEventListener('click', () => {
+        document.getElementById('resetSkillModal').style.display = 'none';
+      });
+      document.getElementById('resetSkillConfirm').addEventListener('click', () => {
+        document.getElementById('resetSkillModal').style.display = 'none';
+        if (typeof window._resetSkillTree === 'function') window._resetSkillTree();
+      });
+      // Close on backdrop click
+      document.getElementById('resetSkillModal').addEventListener('click', function(e) {
+        if (e.target === this) this.style.display = 'none';
+      });
+    </script>
+  </body>
+</html>

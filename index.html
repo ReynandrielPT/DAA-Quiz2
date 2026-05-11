@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voidfront</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="menu" class="menu-fullscreen">
+    <canvas id="starCanvas"></canvas>
+    <main class="menu-center">
+      <div class="menu-logo">
+        <div class="menu-logo-eyebrow">SPACE SHOOTER</div>
+        <h1 class="menu-logo-title">VOIDFRONT</h1>
+        <div class="menu-logo-sub">Survive the waves. Rule the void.</div>
+      </div>
+
+      <nav class="menu-buttons">
+        <button class="menu-btn primary" data-go="game.html">PLAY GAME</button>
+        <button class="menu-btn" data-go="shop.html">ARMORY</button>
+        <button class="menu-btn" data-go="attributes.html">SKILL TREE</button>
+        <button class="menu-btn" data-go="enemies.html">ENEMY DICT</button>
+        <button class="menu-btn" data-go="settings.html">SETTINGS</button>
+      </nav>
+
+      <div class="menu-pilot-row">
+        <div class="menu-pilot-info">
+          <span id="accountName" class="menu-pilot-name">Pilot</span>
+          <span class="menu-pilot-sep">·</span>
+          <span class="menu-pilot-stat">Score <b id="menuTotalScore">0</b></span>
+          <span class="menu-pilot-sep">·</span>
+          <span class="menu-pilot-stat">Coins <b id="walletCoins">0</b></span>
+          <span class="menu-pilot-sep">·</span>
+          <span class="menu-pilot-stat">Skills <b id="menuSkills">0</b>/24</span>
+        </div>
+        <div class="menu-pilot-change">
+          <input id="accountInput" type="text" maxlength="18" placeholder="Change pilot name" />
+          <button id="loadAccountBtn" class="menu-btn-small">Load</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Hidden compat spans -->
+    <div style="display:none">
+      <span id="bestScore"></span><span id="bestWave"></span>
+      <span id="menuWeapon"></span><span id="menuArmor"></span>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      // Animated starfield on menu canvas
+      const c = document.getElementById('starCanvas');
+      const cx = c.getContext('2d');
+      const stars = Array.from({length: 160}, () => ({
+        x: Math.random(), y: Math.random(),
+        size: Math.random() * 1.4 + 0.2,
+        speed: Math.random() * 0.00015 + 0.00005,
+        alpha: Math.random() * 0.6 + 0.1,
+      }));
+      function resizeStar() { c.width = window.innerWidth; c.height = window.innerHeight; }
+      function drawStars() {
+        cx.clearRect(0, 0, c.width, c.height);
+        for (const s of stars) {
+          s.y = (s.y + s.speed) % 1;
+          cx.globalAlpha = s.alpha;
+          cx.fillStyle = '#fff';
+          cx.beginPath();
+          cx.arc(s.x * c.width, s.y * c.height, s.size, 0, Math.PI * 2);
+          cx.fill();
+        }
+        cx.globalAlpha = 1;
+        requestAnimationFrame(drawStars);
+      }
+      window.addEventListener('resize', resizeStar);
+      resizeStar(); drawStars();
+    </script>
+  </body>
+</html>

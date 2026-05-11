@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voidfront — Armory</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="shop">
+    <main class="game-shell">
+      <header class="game-topbar">
+        <button class="game-nav-btn" onclick="location.href='index.html'" style="padding:6px 16px">&#8592; Menu</button>
+        <div class="game-topbar-title">ARMORY</div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)">
+          <span><b id="accountName" style="color:var(--accent)">Pilot</b></span>
+          <span>Coins <b id="walletCoins" style="color:var(--gold)">0</b></span>
+          <input id="accountInput" type="text" maxlength="18" placeholder="Pilot name" style="width:130px;padding:6px 10px;font-size:12px" />
+          <button id="loadAccountBtn" style="padding:6px 14px;font-size:12px;border-radius:8px">Load</button>
+        </div>
+      </header>
+
+      <article class="panel" style="padding:18px 22px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="font-size:15px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">Weapons</div>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:13px">Purchase and equip to use in the next run. Reload with R mid-game.</p>
+          </div>
+          <div style="font-size:13px;color:var(--muted)">
+            Equipped: <b id="shopWeaponName" style="color:var(--text)">Pistol</b> &amp; <b id="shopArmorName" style="color:var(--text)">Scout Armor</b>
+            <span id="shopStatus" style="margin-left:12px;color:var(--accent)"></span>
+          </div>
+        </div>
+      </article>
+
+      <div id="weaponShop" style="margin-bottom:20px"></div>
+
+      <article class="panel" style="padding:18px 22px;margin-bottom:16px">
+        <div style="font-size:15px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:4px">Armor</div>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:13px">Affects HP, speed, and damage reduction.</p>
+        <div id="armorShop"></div>
+      </article>
+
+      <!-- Hidden compat -->
+      <div style="display:none"><span id="bestScore"></span><span id="bestWave"></span></div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

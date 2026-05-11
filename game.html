@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voidfront</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      html, body { margin: 0; padding: 0; overflow: hidden; background: #050814; height: 100%; }
+      #gameCanvas { display: block; position: fixed; inset: 0; }
+
+      /* ── Start Overlay ── */
+      #startOverlay {
+        position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 0;
+        background: rgba(5,8,20,0.92); z-index: 10;
+        animation: overlayFadeIn .6s ease both;
+      }
+      @keyframes overlayFadeIn {
+        from { opacity: 0; } to { opacity: 1; }
+      }
+
+      .ov-logo {
+        font: 900 clamp(3rem,9vw,5.5rem) Inter,system-ui,sans-serif;
+        letter-spacing: .1em;
+        background: linear-gradient(135deg,#69efcf,#8bc8ff 55%,#ffd36d);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        filter: drop-shadow(0 0 32px rgba(105,239,207,.32));
+        animation: logoPop .7s cubic-bezier(.22,1,.36,1) .2s both;
+        margin-bottom: 12px;
+      }
+      @keyframes logoPop {
+        from { opacity:0; transform: scale(.82) translateY(18px); }
+        to   { opacity:1; transform: scale(1)  translateY(0); }
+      }
+
+      .ov-sub {
+        color: #9db1d2; font: 14px Inter,system-ui,sans-serif;
+        letter-spacing: .05em; text-align: center; max-width: 340px;
+        animation: fadeUp .6s ease .5s both;
+        margin-bottom: 44px;
+      }
+      @keyframes fadeUp {
+        from { opacity:0; transform: translateY(10px); }
+        to   { opacity:1; transform: translateY(0); }
+      }
+
+      /* Countdown ring */
+      .ov-countdown {
+        position: relative; width: 96px; height: 96px;
+        animation: fadeUp .5s ease .7s both;
+      }
+      .ov-countdown svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+      .ov-ring-bg   { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 4; }
+      .ov-ring-fill {
+        fill: none; stroke: #69efcf; stroke-width: 4;
+        stroke-linecap: round;
+        stroke-dasharray: 276; /* 2π × 44 ≈ 276 */
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 1s linear, stroke .4s;
+      }
+      .ov-num {
+        position: absolute; inset: 0; display: flex;
+        align-items: center; justify-content: center;
+        font: bold 34px Inter,system-ui,sans-serif; color: #69efcf;
+        transition: color .4s;
+      }
+
+      .ov-hint {
+        margin-top: 20px; color: rgba(157,177,210,.55);
+        font: 12px Inter,system-ui,sans-serif; letter-spacing: .06em;
+        animation: fadeUp .5s ease .9s both;
+      }
+
+      /* Back button */
+      #backBtn {
+        position: fixed; top: 16px; left: 16px; z-index: 20;
+        background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+        color: #9db1d2; font: 13px Inter,system-ui,sans-serif;
+        padding: 8px 16px; border-radius: 8px; cursor: pointer;
+        transition: background .15s, color .15s;
+      }
+      #backBtn:hover { color: #edf4ff; background: rgba(255,255,255,.12); }
+
+      /* Pause panel */
+      #pausePanel {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 15;
+        display: none; align-items: center; justify-content: center; cursor: default;
+      }
+      .pause-box {
+        background: rgba(5,8,20,0.97); border: 1px solid rgba(105,239,207,0.3);
+        border-radius: 18px; padding: 32px 36px; min-width: 300px;
+        display: flex; flex-direction: column; gap: 14px; align-items: stretch;
+      }
+      .pause-title {
+        font: bold 22px Inter,system-ui,sans-serif; color: #69efcf;
+        letter-spacing: .12em; text-align: center; margin-bottom: 4px;
+      }
+      .pause-section-label {
+        font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+        color: #9db1d2; margin-bottom: 6px;
+      }
+      .pause-btn {
+        width: 100%; padding: 10px; border-radius: 10px; font: bold 13px Inter,sans-serif;
+        cursor: pointer; letter-spacing: .06em; border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.06); color: #9db1d2; transition: background .15s, color .15s;
+      }
+      .pause-btn:hover { background: rgba(255,255,255,0.12); color: #edf4ff; }
+      .pause-btn.primary {
+        background: linear-gradient(135deg,#69efcf,#8bc8ff); color: #050814;
+        border: none; font-size: 14px;
+      }
+      .pause-btn.primary:hover { filter: brightness(1.06); }
+      input[type=range] { accent-color: #69efcf; width: 100%; }
+
+      /* Hidden HUD divs kept for JS compatibility */
+      #hp,#wave,#score,#runCoins,#enemyCount,#weaponName,#armorName,
+      #gameStatus,#gameStatusSide,#startRunBtn,#restartRunBtn,#pauseBtn,
+      #accountInput,#loadAccountBtn,#accountName,#walletCoins,#bestScore,#bestWave
+      { display: none; }
+    </style>
+  </head>
+  <body data-page="game">
+    <canvas id="gameCanvas"></canvas>
+    <button id="backBtn" onclick="location.href='index.html'">&#8592; Menu</button>
+
+    <div id="startOverlay">
+      <div class="ov-logo">VOIDFRONT</div>
+      <p class="ov-sub">Eliminate all enemies. Survive the waves. Every run is a new map.</p>
+
+      <div class="ov-countdown">
+        <svg viewBox="0 0 96 96" width="96" height="96">
+          <circle class="ov-ring-bg"   cx="48" cy="48" r="44"/>
+          <circle class="ov-ring-fill" cx="48" cy="48" r="44" id="ringFill"/>
+        </svg>
+        <div class="ov-num" id="countNum">3</div>
+      </div>
+
+      <div class="ov-hint">CLICK ANYWHERE TO SKIP</div>
+    </div>
+
+    <!-- DOM Pause Panel -->
+    <div id="pausePanel">
+      <div class="pause-box">
+        <div class="pause-title">PAUSED</div>
+
+        <div>
+          <div class="pause-section-label">Volume</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input id="pauseVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" />
+            <span id="pauseVolumeLabel" style="color:#edf4ff;font-size:12px;min-width:34px">70%</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="pause-section-label">Controls</div>
+          <div id="pauseKeybinds" style="font-size:12px;color:#9db1d2;line-height:1.9"></div>
+        </div>
+
+        <button class="pause-btn primary" id="pauseResumeBtn">RESUME</button>
+        <button class="pause-btn" id="pauseRestartBtn">Restart Run</button>
+        <button class="pause-btn" id="pauseMenuBtn">Main Menu</button>
+      </div>
+    </div>
+
+    <!-- Hidden elements for JS compatibility -->
+    <div style="display:none">
+      <span id="hp"></span><span id="wave"></span><span id="score"></span>
+      <span id="runCoins"></span><span id="enemyCount"></span>
+      <span id="weaponName"></span><span id="armorName"></span>
+      <span id="gameStatus"></span><span id="gameStatusSide"></span>
+      <button id="startRunBtn"></button>
+      <button id="restartRunBtn"></button><button id="pauseBtn"></button>
+      <input id="accountInput" /><button id="loadAccountBtn"></button>
+      <span id="accountName"></span><span id="walletCoins"></span>
+      <span id="bestScore"></span><span id="bestWave"></span>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      const overlay  = document.getElementById('startOverlay');
+      const ringFill = document.getElementById('ringFill');
+      const countNum = document.getElementById('countNum');
+      const backBtn  = document.getElementById('backBtn');
+      const CIRC = 2 * Math.PI * 44; // ≈ 276.46
+
+      let count   = 3;
+      let started = false;
+
+      function launchGame(instant) {
+        if (started) return;
+        started = true;
+
+        if (instant) {
+          overlay.style.transition = 'none';
+          overlay.style.opacity = '0';
+          overlay.style.display = 'none';
+          backBtn.style.opacity = '0';
+          backBtn.style.display = 'none';
+        } else {
+          overlay.style.transition = 'opacity .45s ease';
+          overlay.style.opacity = '0';
+          backBtn.style.transition = 'opacity .45s ease';
+          backBtn.style.opacity = '0';
+          setTimeout(() => {
+            overlay.style.display = 'none';
+            backBtn.style.display = 'none';
+          }, 460);
+        }
+
+        if (typeof currentGame !== 'undefined' && currentGame && currentGame.game) {
+          currentGame.game.paused = false;
+          currentGame.game.initialPause = false;
+        }
+      }
+
+      function tick() {
+        if (started) return;
+        count--;
+
+        if (count <= 0) {
+          launchGame(false);
+          return;
+        }
+
+        countNum.textContent = count;
+
+        const cols = { 3: '#69efcf', 2: '#ffd36d', 1: '#ff687d' };
+        const col  = cols[count] || '#69efcf';
+        countNum.style.color   = col;
+        ringFill.style.stroke  = col;
+
+        const frac = count / 3;
+        ringFill.style.strokeDashoffset = CIRC * (1 - frac);
+
+        countNum.animate([
+          { transform: 'scale(1.4)', opacity: 1 },
+          { transform: 'scale(1)',   opacity: 1 },
+        ], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+      }
+
+      ringFill.style.strokeDasharray  = CIRC;
+      ringFill.style.strokeDashoffset = 0;
+
+      let tickTimer;
+      const startDelay = setTimeout(() => {
+        tick();
+        tickTimer = setInterval(() => {
+          tick();
+          if (started) clearInterval(tickTimer);
+        }, 1000);
+      }, 1000);
+
+      // Skip on click — instant dismiss
+      overlay.addEventListener('click', () => {
+        clearTimeout(startDelay);
+        clearInterval(tickTimer);
+        launchGame(true);
+      });
+
+      // Wire pause panel buttons (after app.js loads)
+      window.addEventListener('load', () => {
+        const pvs = document.getElementById('pauseVolumeSlider');
+        const pvl = document.getElementById('pauseVolumeLabel');
+        if (pvs) {
+          pvs.addEventListener('input', () => {
+            const val = parseFloat(pvs.value);
+            if (typeof state !== 'undefined') state.settings.volume = val;
+            if (typeof _masterGain !== 'undefined' && _masterGain) _masterGain.gain.value = val;
+            if (pvl) pvl.textContent = `${Math.round(val * 100)}%`;
+            if (typeof saveAll !== 'undefined') saveAll();
+          });
+        }
+        document.getElementById('pauseResumeBtn')?.addEventListener('click', () => {
+          if (typeof currentGame !== 'undefined' && currentGame) {
+            currentGame.game.paused = false;
+            document.getElementById('pausePanel').style.display = 'none';
+            document.getElementById('gameCanvas').style.cursor = 'none';
+          }
+        });
+        document.getElementById('pauseRestartBtn')?.addEventListener('click', () => {
+          document.getElementById('pausePanel').style.display = 'none';
+          if (typeof currentGame !== 'undefined') { /* resetGame called via canvas click in overlay */ }
+          location.reload();
+        });
+        document.getElementById('pauseMenuBtn')?.addEventListener('click', () => {
+          location.href = 'index.html';
+        });
+      });
+    </script>
+  </body>
+</html>

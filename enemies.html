@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Voidfront — Enemy Dictionary</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .enemy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+      .enemy-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      .enemy-card canvas { border-radius: 6px; background: rgba(0,0,0,0.3); }
+      .enemy-card h4 { margin: 0; font-size: 14px; color: var(--text); letter-spacing: .06em; }
+      .enemy-card p { margin: 0; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.5; }
+      .stat-bar-wrap { width: 100%; }
+      .stat-label { font-size: 10px; color: var(--muted); margin-bottom: 2px; letter-spacing: .06em; }
+      .stat-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+      .stat-bar-fill { height: 100%; border-radius: 2px; }
+      .section-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
+      .tier-badge { font-size: 10px; letter-spacing: .1em; padding: 2px 8px; border-radius: 4px; background: rgba(255,104,125,0.18); border: 1px solid rgba(255,104,125,0.35); color: #ff9ea8; }
+    </style>
+  </head>
+  <body data-page="enemies">
+    <main class="game-shell">
+      <header class="game-topbar">
+        <button class="game-nav-btn" onclick="location.href='index.html'" style="padding:6px 16px">&#8592; Menu</button>
+        <div class="game-topbar-title">ENEMY DICTIONARY</div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)">
+          <span><b id="accountName" style="color:var(--accent)">Pilot</b></span>
+        </div>
+      </header>
+
+      <div class="section-label">Standard Enemies</div>
+      <div class="enemy-grid" id="enemyGrid"></div>
+
+      <div class="section-label">Bosses</div>
+      <div class="enemy-grid" id="bossGrid"></div>
+
+      <div style="display:none"><span id="walletCoins"></span><span id="bestScore"></span><span id="bestWave"></span><input id="accountInput"/><button id="loadAccountBtn"></button></div>
+    </main>
+    <script src="app.js"></script>
+    <script>
+      const ENEMY_DATA = [
+        { type:"drone",    col:"#ffb8b8", shape:"tri",  name:"Drone",     hp:14,  spd:0.75, threat:2, desc:"Flocks with others using Boids AI. Swarms overwhelm in numbers." },
+        { type:"shooter",  col:"#8bc8ff", shape:"tri",  name:"Shooter",   hp:14,  spd:0.58, threat:3, desc:"Kites at range and fires aimed shots. Prioritize before advancing." },
+        { type:"charger",  col:"#ff687d", shape:"tri",  name:"Charger",   hp:24,  spd:0.95, threat:3, desc:"Rushes directly at the player. High speed, moderate health." },
+        { type:"sniper",   col:"#b39ddb", shape:"tri",  name:"Sniper",    hp:10,  spd:0.30, threat:4, desc:"Kites at extreme range. High-damage shots, very slow movement." },
+        { type:"tank",     col:"#ef9a9a", shape:"hex",  name:"Tank",      hp:50,  spd:0.45, threat:4, desc:"Heavily armored hexagon. Has a built-in shield layer." },
+        { type:"sprinter", col:"#ffee58", shape:"tri",  name:"Sprinter",  hp:12,  spd:1.40, threat:3, desc:"Zigzags at high speed. Harder to hit, dangerous in groups." },
+        { type:"shielder", col:"#80cbc4", shape:"penta",name:"Shielder",  hp:30,  spd:0.60, threat:4, desc:"Has a thick shield that must be depleted before dealing HP damage." },
+        { type:"healer",   col:"#a5d6a7", shape:"circ", name:"Healer",    hp:25,  spd:0.50, threat:3, desc:"Periodically heals the most-wounded nearby ally. Eliminate first." },
+      ];
+      const BOSS_DATA = [
+        { type:"boss_spinner", col:"#ff9ea8", shape:"circ",  name:"Spinner",   tier:1, desc:"Fires 8 rotating bullets in a spiral. Classic first encounter." },
+        { type:"boss_chaser",  col:"#e53935", shape:"tri",   name:"Chaser",    tier:1, desc:"Charges player every 3 seconds at 4× speed. Dodge charge bursts." },
+        { type:"boss_bomber",  col:"#f57c00", shape:"star",  name:"Bomber",    tier:1, desc:"Drops proximity mines as it moves. Watch where it's been." },
+        { type:"boss_laser",   col:"#ff5722", shape:"penta", name:"Laser Lord",tier:2, desc:"Fires dense aimed 5-shot spreads. Tier 2 boss with a shield layer." },
+        { type:"boss_shield",  col:"#7e57c2", shape:"circ",  name:"Shield Lord",tier:2, desc:"Cannot be damaged while shield is active. Must deplete shield first." },
+        { type:"boss_twins",   col:"#ec407a", shape:"twins", name:"Twins",     tier:2, desc:"Two linked cores that fire rotating spirals simultaneously." },
+        { type:"boss_titan",   col:"#b71c1c", shape:"hex",   name:"Titan",     tier:3, desc:"Massive boss with shield, spawn drone waves, and 12-shot barrage." },
+        { type:"boss_swarm",   col:"#00bcd4", shape:"circ",  name:"Swarm Lord",tier:3, desc:"Endlessly spawns drone minions. Destroy cores to stop spawn." },
+      ];
+
+      function animateEnemy(canvas, data, isBoss) {
+        const ctx = canvas.getContext("2d");
+        const W = canvas.width, H = canvas.height;
+        const cx2 = W / 2, cy2 = H / 2;
+        const r = isBoss ? 18 : 14;
+        const shape = data.shape;
+        let frame = 0;
+
+        function loop() {
+          frame++;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = data.col;
+          ctx.shadowColor = data.col;
+          ctx.shadowBlur = 8 + Math.sin(frame * 0.05) * 3;
+          ctx.save();
+          ctx.translate(cx2, cy2);
+
+          if (shape === "tri") {
+            const ang = frame * 0.022;
+            ctx.rotate(ang);
+            ctx.beginPath();
+            ctx.moveTo(r, 0); ctx.lineTo(-r * 0.6, r * 0.7); ctx.lineTo(-r * 0.6, -r * 0.7);
+            ctx.closePath(); ctx.fill();
+          } else if (shape === "circ") {
+            const scale = 1 + Math.sin(frame * 0.05) * 0.1;
+            ctx.scale(scale, scale);
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            // Pulsing inner dot
+            ctx.fillStyle = "rgba(255,255,255,0.3)";
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2); ctx.fill();
+          } else if (shape === "hex") {
+            const ang = frame * 0.012;
+            ctx.rotate(ang);
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const a = (i / 6) * Math.PI * 2;
+              i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath(); ctx.fill();
+          } else if (shape === "penta") {
+            const ang = frame * 0.016;
+            ctx.rotate(ang);
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+              const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+              i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath(); ctx.fill();
+            // Shield arc
+            const sFrac = (Math.sin(frame * 0.04) + 1) / 2;
+            ctx.strokeStyle = `rgba(130,220,255,${0.5 + sFrac * 0.5})`;
+            ctx.lineWidth = 2;
+            ctx.shadowColor = "#8bc8ff"; ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.arc(0, 0, r + 5, -Math.PI/2, -Math.PI/2 + Math.PI*2*sFrac); ctx.stroke();
+          } else if (shape === "star") {
+            const ang = frame * 0.038;
+            ctx.rotate(ang);
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              const rr = i % 2 === 0 ? r : r * 0.55;
+              i === 0 ? ctx.moveTo(Math.cos(a)*rr, Math.sin(a)*rr) : ctx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr);
+            }
+            ctx.closePath(); ctx.fill();
+          } else if (shape === "twins") {
+            const orb = frame * 0.032;
+            ctx.beginPath(); ctx.arc(Math.cos(orb)*r*0.4, Math.sin(orb)*r*0.4, r*0.65, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(-Math.cos(orb)*r*0.4, -Math.sin(orb)*r*0.4, r*0.65, 0, Math.PI*2); ctx.fill();
+          }
+
+          ctx.restore();
+          ctx.shadowBlur = 0;
+          requestAnimationFrame(loop);
+        }
+        loop();
+      }
+
+      function statBar(label, frac, color) {
+        return `<div class="stat-bar-wrap">
+          <div class="stat-label">${label}</div>
+          <div class="stat-bar"><div class="stat-bar-fill" style="width:${Math.round(frac*100)}%;background:${color}"></div></div>
+        </div>`;
+      }
+
+      function makeCard(data, isBoss) {
+        const card = document.createElement("div");
+        card.className = "enemy-card";
+        const cv = document.createElement("canvas");
+        cv.width = 56; cv.height = 56;
+        card.appendChild(cv);
+        const tierBadge = isBoss ? `<span class="tier-badge">TIER ${data.tier}</span>` : "";
+        card.innerHTML += `${tierBadge}<h4>${data.name}</h4><p>${data.desc}</p>`;
+        if (!isBoss) {
+          const maxHp = 50, maxSpd = 1.4;
+          card.innerHTML += statBar("HP", data.hp / maxHp, "#ff687d");
+          card.innerHTML += statBar("Speed", data.spd / maxSpd, "#69efcf");
+          card.innerHTML += statBar("Threat", data.threat / 5, "#ffd36d");
+        }
+        setTimeout(() => animateEnemy(cv, data, isBoss), 0);
+        return card;
+      }
+
+      const grid = document.getElementById("enemyGrid");
+      const bgrid = document.getElementById("bossGrid");
+      ENEMY_DATA.forEach(d => grid.appendChild(makeCard(d, false)));
+      BOSS_DATA.forEach(d => bgrid.appendChild(makeCard(d, true)));
+    </script>
+  </body>
+</html>
