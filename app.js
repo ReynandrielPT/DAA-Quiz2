@@ -640,6 +640,10 @@ function renderAttributesPage() {
     ${slotBox("Passive 1","p1",profile.passive1)}
     ${slotBox("Passive 2","p2",profile.passive2)}
     <div style="flex:1"></div>
+    <button onclick="window._showOptimalBuild()" id="optimalBuildBtn"
+      style="padding:7px 16px;border-radius:8px;font-size:12px;cursor:pointer;
+        background:rgba(195,157,255,0.10);border:1px solid rgba(195,157,255,0.4);color:#c39dff;
+        align-self:center">&#9733; Optimal Build</button>
     <button id="resetSkillBtn" onclick="document.getElementById('resetSkillModal').style.display='flex'"
       style="padding:7px 16px;border-radius:8px;font-size:12px;cursor:pointer;
         background:rgba(255,104,125,0.08);border:1px solid rgba(255,104,125,0.3);color:#ff9ea8;
@@ -898,6 +902,134 @@ function renderAttributesPage() {
       showDetail(sid);
     });
   }
+
+  // ── DP Skill Optimizer ───────────────────────────────────────────────────
+  // Algoritma: Kahn's Topological Sort + Group Knapsack DP
+  // Mencari kombinasi skill terbaik dalam budget SP yang tersedia
+  // Kompleksitas: O(B × S × SP) — B=branches, S=subsets/branch, SP=skill points
+  window._showOptimalBuild = function() {
+    const availSP = profile.skillPoints || 0;
+    const unlocked = profile.unlockedSkills || {};
+
+    // Skor efektivitas tiap skill (domain knowledge)
+    const SCORES = {
+      thrusters:6, sprint:9,    dash_i:11,       dash_ii:15,
+      reactor:7,   armorweave:10, shieldburst:12, barrier:17,
+      targeting:6, overdrive:11, railmaster:10,   dualfire:16,
+      salvage:5,   medkit:13,   cloak:11,         ghost:14,
+      quickreload:7, extendmag:9, grenademaster:12, bombout:15,
+      homing:6,    splash:10,   stunamp:9,         warhead:16,
+    };
+
+    // Step 1: Kahn's Algorithm — topological sort pada DAG skill tree
+    const inDeg = {}, children = {};
+    for (const s of SKILL_TREE) { inDeg[s.id] = 0; children[s.id] = []; }
+    for (const s of SKILL_TREE) { if (s.parent) { inDeg[s.id]++; children[s.parent].push(s.id); } }
+    const queue = SKILL_TREE.filter(s => inDeg[s.id] === 0).map(s => s.id);
+    const topoOrder = [];
+    while (queue.length > 0) {
+      const id = queue.shift();
+      topoOrder.push(id);
+      for (const c of children[id]) { if (--inDeg[c] === 0) queue.push(c); }
+    }
+
+    // Step 2: Enumerate valid subsets per branch
+    // Valid = respects parent-child dependency, menggunakan topological order
+    const BRANCHES = ["Mobility","Defense","Offense","Utility","Combat","Tech"];
+    function enumBranchSubsets(branch) {
+      const nodes = topoOrder
+        .map(id => SKILL_TREE.find(s => s.id === id))
+        .filter(s => s && s.branch === branch);
+      const results = [{ ids: [], cost: 0, score: 0 }];
+
+      function dfs(idx, sel, cost, score) {
+        results.push({ ids: [...sel], cost, score });
+        for (let i = idx; i < nodes.length; i++) {
+          const node = nodes[i];
+          const parentOk = !node.parent || unlocked[node.parent] || sel.includes(node.parent);
+          if (parentOk && !sel.includes(node.id)) {
+            const addCost = unlocked[node.id] ? 0 : node.cost;
+            sel.push(node.id);
+            dfs(i + 1, sel, cost + addCost, score + (SCORES[node.id] || 5));
+            sel.pop();
+          }
+        }
+      }
+      dfs(0, [], 0, 0);
+      return results;
+    }
+
+    const branchSubsets = BRANCHES.map(b => enumBranchSubsets(b));
+
+    // Step 3: Group Knapsack DP
+    // dp[bi+1][j] = skor terbaik menggunakan branch 0..bi dengan j SP
+    const B = BRANCHES.length;
+    const dp = Array.from({ length: B + 1 }, () => new Array(availSP + 1).fill(0));
+    const chosen = Array.from({ length: B + 1 }, () => new Array(availSP + 1).fill(0));
+
+    for (let bi = 0; bi < B; bi++) {
+      for (let j = 0; j <= availSP; j++) {
+        dp[bi + 1][j] = dp[bi][j];
+        chosen[bi + 1][j] = 0; // pilih subset kosong (index 0)
+        const subs = branchSubsets[bi];
+        for (let si = 1; si < subs.length; si++) {
+          const sub = subs[si];
+          if (sub.cost > j) continue;
+          const val = dp[bi][j - sub.cost] + sub.score;
+          if (val > dp[bi + 1][j]) {
+            dp[bi + 1][j] = val;
+            chosen[bi + 1][j] = si;
+          }
+        }
+      }
+    }
+
+    // Backtrack untuk rekonstruksi skill yang dipilih
+    let j = availSP;
+    const recommended = new Set();
+    let totalCost = 0;
+    for (let bi = B - 1; bi >= 0; bi--) {
+      const si = chosen[bi + 1][j];
+      const sub = branchSubsets[bi][si];
+      for (const id of sub.ids) {
+        if (!unlocked[id]) recommended.add(id);
+      }
+      totalCost += sub.cost;
+      j -= sub.cost;
+    }
+
+    // Tampilkan hasil: highlight node di tree + popup
+    const existing = dom("dpResultPopup");
+    if (existing) existing.remove();
+
+    // Highlight recommended nodes dengan gold border
+    document.querySelectorAll("[data-nodeid]").forEach(el => {
+      el.style.outline = recommended.has(el.dataset.nodeid) ? "3px solid #ffd36d" : "";
+    });
+
+    const names = [...recommended].map(id => SKILL_TREE.find(s => s.id === id)?.name || id).join(", ") || "Semua skill sudah optimal!";
+    const scoreVal = dp[B][availSP];
+
+    const popup = document.createElement("div");
+    popup.id = "dpResultPopup";
+    popup.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:300;
+      background:rgba(5,8,20,0.97);border:1px solid rgba(195,157,255,0.45);
+      border-radius:14px;padding:18px 22px;max-width:340px;font-family:Inter,system-ui,sans-serif`;
+    popup.innerHTML = `
+      <div style="font-size:13px;font-weight:bold;color:#c39dff;margin-bottom:10px;letter-spacing:.05em">
+        &#9733; OPTIMAL BUILD (DP + Kahn's Topo Sort)
+      </div>
+      <div style="font-size:12px;color:#9db1d2;margin-bottom:6px">
+        Budget: <b style="color:#ffd36d">${availSP} SP</b> &nbsp;|&nbsp; Score: <b style="color:#ffd36d">${scoreVal}</b>
+      </div>
+      <div style="font-size:12px;color:#e0e8ff;line-height:1.7;margin-bottom:12px">
+        ${names || '<span style="color:#69efcf">Tidak ada skill yang bisa ditambah.</span>'}
+      </div>
+      <button onclick="this.parentElement.remove();document.querySelectorAll('[data-nodeid]').forEach(el=>el.style.outline='')"
+        style="padding:5px 14px;border-radius:7px;cursor:pointer;font-size:11px;
+          background:rgba(195,157,255,0.12);border:1px solid rgba(195,157,255,0.3);color:#c39dff">Tutup</button>`;
+    document.body.appendChild(popup);
+  };
 }
 
 function renderSettingsPage() {
@@ -1134,6 +1266,45 @@ function createGame() {
     return null; // Jalur tidak ditemukan
   }
 
+  // Dijkstra Flow Field — Single-Source Shortest Path dari posisi player
+  // Kompleksitas: O(V log V) sekali, vs O(k × A*) untuk k musuh individual
+  // Mengisi seluruh grid dengan arah "flow" menuju player.
+  // flowField.get((row<<16)|col) = {nextCol, nextRow} → cell berikutnya menuju player
+  function computeFlowField(playerCol, playerRow) {
+    const heap = new MinHeap();
+    const dist = new Map();
+    const came = new Map(); // came[key] = {x: col, y: row} satu langkah menuju player
+
+    const startKey = (playerRow << 16) | playerCol;
+    dist.set(startKey, 0);
+    heap.push({ x: playerCol, y: playerRow, f: 0 });
+
+    const dirsX = [1, -1, 0, 0];
+    const dirsY = [0, 0, 1, -1];
+
+    while (heap.length > 0) {
+      const cur = heap.pop();
+      const curKey = (cur.y << 16) | cur.x;
+      const curDist = dist.get(curKey);
+
+      for (let i = 0; i < 4; i++) {
+        const nx = cur.x + dirsX[i];
+        const ny = cur.y + dirsY[i];
+        if (blocked(nx, ny)) continue;
+
+        const nKey = (ny << 16) | nx;
+        const newDist = curDist + 1;
+        if (!dist.has(nKey) || newDist < dist.get(nKey)) {
+          dist.set(nKey, newDist);
+          // Dari (nx,ny), langkah menuju player = balik ke (cur.x, cur.y)
+          came.set(nKey, { x: cur.x, y: cur.y });
+          heap.push({ x: nx, y: ny, f: newDist });
+        }
+      }
+    }
+    return came; // came adalah flowField
+  }
+
   function generateArena() {
     const difficulty = DIFFICULTY[state.settings.difficulty] || DIFFICULTY.relaxed;
     obstacles = new Set();
@@ -1217,6 +1388,9 @@ function createGame() {
       waveAnnounce: null,
       overlayButtons: [],
       railgunBeam: null,
+      flowField: null,
+      flowFieldTimer: 0,
+      enemyQt: null,
       player: {
         x: cellW * 1.5,
         y: cellH * 1.5,
@@ -1352,23 +1526,24 @@ function createGame() {
     const bossChance = tier >= 2 ? 1 : tier === 1 ? 0.25 + (w - 5) * 0.15 : 0;
 
     const spawnBoss = (bossType) => {
-      const HP_BASE = { boss_spinner: 140, boss_chaser: 120, boss_bomber: 130, boss_laser: 180, boss_shield: 160, boss_twins: 100, boss_swarm: 120, boss_titan: 250 };
+      const HP_BASE = { boss_spinner: 140, boss_chaser: 120, boss_bomber: 130, boss_laser: 180, boss_shield: 160, boss_twins: 100, boss_swarm: 120, boss_titan: 250, boss_queen: 220 };
       const hp = (HP_BASE[bossType] || 140) + w * 20;
       const bShield = tier >= 3 ? 120 : tier >= 2 ? 60 : 0;
       game.enemies.push({
         x: W / 2 + (Math.random() - 0.5) * 60,
         y: -80,
-        r: bossType === "boss_titan" ? 48 : bossType === "boss_swarm" || bossType === "boss_twins" ? 28 : 34,
+        r: bossType === "boss_titan" ? 48 : bossType === "boss_swarm" || bossType === "boss_twins" || bossType === "boss_queen" ? 28 : 34,
         hp, maxHp: hp,
         shield: bShield, maxShield: bShield,
         type: "boss", bossType,
-        speed: bossType === "boss_chaser" ? 0.65 : bossType === "boss_titan" ? 0.28 : 0.42,
+        speed: bossType === "boss_chaser" ? 0.65 : bossType === "boss_titan" ? 0.28 : bossType === "boss_queen" ? 0.30 : 0.42,
         armor: tier >= 3 ? 0.2 : 0,
         shootTimer: 35,
         laserAngle: 0,
         chargeTimer: 180,
         chargeFrames: 0,
         bombTimer: 90,
+        queenSpawnTimer: 50,
         healTimer: 0,
         stunTimer: 0,
         repath: 0, path: null, targetKey: "",
@@ -1383,7 +1558,7 @@ function createGame() {
         spawnBoss("boss_titan");
         if (w >= 30) spawnBoss("boss_swarm");
       } else if (tier >= 2) {
-        const t2 = ["boss_laser", "boss_shield", "boss_twins"];
+        const t2 = ["boss_laser", "boss_shield", "boss_twins", "boss_queen"];
         spawnBoss(t2[Math.floor(Math.random() * t2.length)]);
         if (w >= 20) {
           const t1 = ["boss_spinner", "boss_chaser", "boss_bomber"];
@@ -1524,8 +1699,9 @@ function createGame() {
     } else if (load.weapon.kind === "grenade") {
       game.grenades.push({
         x: p.x + Math.cos(ang) * p.r, y: p.y + Math.sin(ang) * p.r,
-        dx: Math.cos(ang) * 6.5, dy: Math.sin(ang) * 6.5,
+        dx: Math.cos(ang) * 9.5, dy: Math.sin(ang) * 9.5,
         r: 6, life: 220, damage: load.weapon.damage, bounces: 3,
+        splash: Math.round(96 * (load.splashMul || 1)),
       });
       play(180, 0.06, "sawtooth", 0.04);
     } else if (load.weapon.kind === "mine") {
@@ -1585,7 +1761,7 @@ function createGame() {
       play(500, 0.06, "square", 0.04);
     } else if (skillId === "grenademaster") {
       const ga = Math.atan2(mouse.y - p.y, mouse.x - p.x);
-      game.grenades.push({ x: p.x + Math.cos(ga) * p.r, y: p.y + Math.sin(ga) * p.r, dx: Math.cos(ga) * 6.5, dy: Math.sin(ga) * 6.5, r: 6, life: 220, damage: 20, bounces: 3 });
+      game.grenades.push({ x: p.x + Math.cos(ga) * p.r, y: p.y + Math.sin(ga) * p.r, dx: Math.cos(ga) * 9.5, dy: Math.sin(ga) * 9.5, r: 6, life: 220, damage: 20, bounces: 3, splash: Math.round(96 * (sk.splash ? 1.4 : 1)) });
       play(180, 0.06, "sawtooth", 0.04);
     } else if (skillId === "bombout") {
       const ga = Math.atan2(mouse.y - p.y, mouse.x - p.x);
@@ -1863,6 +2039,14 @@ function createGame() {
             }
             enemy.laserAngle = ((enemy.laserAngle || 0) + 0.25) % (Math.PI * 2);
             enemy.shootTimer = 55;
+          } else if (bt === "boss_queen") {
+            // 12-bullet circular burst
+            for (let j = 0; j < 12; j++) {
+              const a = (Math.PI * 2 * j) / 12 + (enemy.laserAngle || 0);
+              game.enemyBullets.push({ x: enemy.x, y: enemy.y, dx: Math.cos(a) * 2.2, dy: Math.sin(a) * 2.2, r: 3, life: 160, damage: 7 });
+            }
+            enemy.laserAngle = ((enemy.laserAngle || 0) + 0.3) % (Math.PI * 2);
+            enemy.shootTimer = 180;
           }
         }
 
@@ -1887,6 +2071,24 @@ function createGame() {
             enemy.bombTimer = 120;
           }
         }
+        // boss_queen: spawn worker drones yang menggunakan Boid flocking (via QuadTree)
+        if (enemy.bossType === "boss_queen") {
+          enemy.queenSpawnTimer = (enemy.queenSpawnTimer || 50) - 1;
+          const workerCount = game.enemies.filter(e => e.type === "queen_worker").length;
+          if (enemy.queenSpawnTimer <= 0 && workerCount < 14) {
+            const a = Math.random() * Math.PI * 2;
+            game.enemies.push({
+              x: enemy.x + Math.cos(a) * enemy.r * 1.5,
+              y: enemy.y + Math.sin(a) * enemy.r * 1.5,
+              r: 9, hp: 8, maxHp: 8, shield: 0, maxShield: 0,
+              type: "queen_worker", speed: 0.9, armor: 0,
+              shootTimer: 0, healTimer: 0, stunTimer: 0,
+              repath: 0, path: null, targetKey: "", ang: 0, zigzag: 0,
+              vx: 0, vy: 0,
+            });
+            enemy.queenSpawnTimer = 50;
+          }
+        }
       }
 
       // Shooter & sniper shoot toward player
@@ -1905,26 +2107,39 @@ function createGame() {
 
       // Cloak: enemies stop chasing when player is cloaked/ghosting
       const playerCloaked = (game.player.cloakTimer || 0) > 0 || (game.player.ghostTimer || 0) > 0;
-      if (playerCloaked && enemy.type !== "boss") continue;
+      if (playerCloaked && enemy.type !== "boss" && enemy.type !== "queen_worker") continue;
 
-      // Pathfinding repath
-      const repathRate = enemy.type === "boss" ? 12 : enemy.type === "charger" ? 10 : enemy.type === "sprinter" ? 8 : 18;
-      if (enemy.repath <= 0 || !enemy.path || enemy.targetKey !== cellKey(startCell.x, startCell.y)) {
-        enemy.path = aStar(enemyCell, startCell);
-        enemy.targetKey = cellKey(startCell.x, startCell.y);
-        enemy.repath = repathRate;
-      }
-      enemy.repath--;
-
+      // Pathfinding: boss dan sniper tetap pakai A* (butuh presisi)
+      // Musuh lain pakai Dijkstra Flow Field (lebih efisien, otomatis mengepung)
+      const usesFlowField = enemy.type !== "boss" && enemy.type !== "sniper";
       const directAng = Math.atan2(game.player.y - enemy.y, game.player.x - enemy.x);
-      const pathAng = (enemy.path && enemy.path.length > 1)
-        ? Math.atan2(centerOf(enemy.path[1]).y - enemy.y, centerOf(enemy.path[1]).x - enemy.x)
-        : directAng;
+      let pathAng = directAng;
+
+      if (usesFlowField && game.flowField) {
+        const eKey = (enemyCell.y << 16) | enemyCell.x;
+        const next = game.flowField.get(eKey);
+        if (next) {
+          const nextCenter = centerOf({ x: next.x, y: next.y });
+          pathAng = Math.atan2(nextCenter.y - enemy.y, nextCenter.x - enemy.x);
+        }
+      } else {
+        // A* untuk boss, sniper, dan queen_worker
+        const repathRate = enemy.type === "boss" ? 12 : enemy.type === "charger" ? 10 : enemy.type === "sprinter" ? 8 : 18;
+        if (enemy.repath <= 0 || enemy.path === undefined || enemy.targetKey !== cellKey(startCell.x, startCell.y)) {
+          enemy.path = aStar(enemyCell, startCell) ?? null;
+          enemy.targetKey = cellKey(startCell.x, startCell.y);
+          enemy.repath = repathRate;
+        }
+        enemy.repath--;
+        if (enemy.path && enemy.path.length > 1) {
+          pathAng = Math.atan2(centerOf(enemy.path[1]).y - enemy.y, centerOf(enemy.path[1]).x - enemy.x);
+        }
+      }
       let angDiff = pathAng - directAng;
       while (angDiff > Math.PI) angDiff -= Math.PI * 2;
       while (angDiff < -Math.PI) angDiff += Math.PI * 2;
       const blendWeight = Math.abs(angDiff) > 0.8 ? 0.3 : 0.85;
-      const ang = directAng * blendWeight + pathAng * (1 - blendWeight);
+      const ang = directAng + angDiff * (1 - blendWeight);
       enemy.ang = ang;
 
       if (enemy.type === "drone") {
@@ -1967,10 +2182,55 @@ function createGame() {
           enemy.x += Math.cos(ang) * enemy.speed;
           enemy.y += Math.sin(ang) * enemy.speed;
         }
+      } else if (enemy.type === "queen_worker") {
+        // Boid flocking menggunakan QuadTree neighbor query — O(log n + k) per worker
+        let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0;
+        const boidR = 70;
+        const neighbors = game.enemyQt
+          ? game.enemyQt.query({ x: enemy.x - boidR, y: enemy.y - boidR, w: boidR * 2, h: boidR * 2 })
+          : [];
+        let count = 0;
+        for (const nb of neighbors) {
+          if (nb === enemy || nb.type !== "queen_worker") continue;
+          const dx = nb.x - enemy.x, dy = nb.y - enemy.y;
+          const d = Math.hypot(dx, dy) || 1;
+          // Separation: jauhi tetangga terlalu dekat
+          if (d < 28) { sepX -= dx / d; sepY -= dy / d; }
+          // Alignment: ikuti arah tetangga
+          aliX += Math.cos(nb.ang || 0);
+          aliY += Math.sin(nb.ang || 0);
+          // Cohesion: gerak ke centroid tetangga
+          cohX += nb.x; cohY += nb.y;
+          count++;
+        }
+        let fx = Math.cos(directAng), fy = Math.sin(directAng); // target force
+        if (count > 0) {
+          cohX = cohX / count - enemy.x;
+          cohY = cohY / count - enemy.y;
+          const cohD = Math.hypot(cohX, cohY) || 1;
+          fx += (sepX * 2.0) + (aliX / count * 0.5) + (cohX / cohD * 0.8);
+          fy += (sepY * 2.0) + (aliY / count * 0.5) + (cohY / cohD * 0.8);
+        }
+        const fMag = Math.hypot(fx, fy) || 1;
+        enemy.ang = Math.atan2(fy / fMag, fx / fMag);
+        enemy.x += (fx / fMag) * enemy.speed;
+        enemy.y += (fy / fMag) * enemy.speed;
       } else if (enemy.type === "boss") {
         if (enemy.bossType !== "boss_chaser" || (enemy.chargeFrames || 0) <= 0) {
-          enemy.x += Math.cos(ang) * enemy.speed * 0.72;
-          enemy.y += Math.sin(ang) * enemy.speed * 0.72;
+          // boss_queen menjaga jarak 150-220px dari player
+          if (enemy.bossType === "boss_queen") {
+            const dist = Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y);
+            if (dist < 150) {
+              enemy.x -= Math.cos(ang) * enemy.speed;
+              enemy.y -= Math.sin(ang) * enemy.speed;
+            } else if (dist > 220) {
+              enemy.x += Math.cos(ang) * enemy.speed;
+              enemy.y += Math.sin(ang) * enemy.speed;
+            }
+          } else {
+            enemy.x += Math.cos(ang) * enemy.speed * 0.72;
+            enemy.y += Math.sin(ang) * enemy.speed * 0.72;
+          }
         }
       }
 
@@ -2009,8 +2269,14 @@ function createGame() {
         continue;
       }
       let keep = true;
-      for (let j = game.enemies.length - 1; j >= 0; j--) {
-        const enemy = game.enemies[j];
+      // Quadtree query: O(log n + k) vs O(n) brute-force per bullet
+      const qr = 32; // max enemy radius + bullet radius
+      const candidates = game.enemyQt
+        ? game.enemyQt.query({ x: b.x - qr, y: b.y - qr, w: qr * 2, h: qr * 2 })
+        : game.enemies;
+      for (let j = candidates.length - 1; j >= 0; j--) {
+        const enemy = candidates[j];
+        if (!enemy || enemy.hp <= 0) continue;
         if (Math.hypot(enemy.x - b.x, enemy.y - b.y) < enemy.r + b.r) {
           const reduced = Math.max(1, Math.floor(b.damage * (1 - (enemy.armor || 0))));
           if ((enemy.shield || 0) > 0) {
@@ -2070,16 +2336,17 @@ function createGame() {
 
     for (let i = game.grenades.length - 1; i >= 0; i--) {
       const g = game.grenades[i];
+      g.dx *= 0.97;
+      g.dy *= 0.97;
       g.x += g.dx;
       g.y += g.dy;
-      g.dy += 0.12; // gravity arc
       g.life--;
-      if (g.x < g.r || g.x > W - g.r) { g.dx *= -0.6; g.x = Math.max(g.r, Math.min(W - g.r, g.x)); g.bounces--; }
-      if (g.y < g.r || g.y > H - g.r) { g.dy *= -0.6; g.y = Math.max(g.r, Math.min(H - g.r, g.y)); g.bounces--; }
+      if (g.x < g.r || g.x > W - g.r) { g.dx *= -0.7; g.x = Math.max(g.r, Math.min(W - g.r, g.x)); g.bounces--; }
+      else if (g.y < g.r || g.y > H - g.r) { g.dy *= -0.7; g.y = Math.max(g.r, Math.min(H - g.r, g.y)); g.bounces--; }
       let exploded = false;
       for (let j = game.enemies.length - 1; j >= 0; j--) {
         if (Math.hypot(game.enemies[j].x - g.x, game.enemies[j].y - g.y) < game.enemies[j].r + g.r) {
-          explode(g.x, g.y, 64, g.damage, 1);
+          explode(g.x, g.y, g.splash, g.damage, 1);
           game.grenades.splice(i, 1);
           exploded = true;
           play(120, 0.1, "sawtooth", 0.06);
@@ -2087,7 +2354,7 @@ function createGame() {
         }
       }
       if (!exploded && (g.life <= 0 || g.bounces <= 0)) {
-        explode(g.x, g.y, 64, g.damage, 1);
+        explode(g.x, g.y, g.splash, g.damage, 1);
         game.grenades.splice(i, 1);
         play(120, 0.1, "sawtooth", 0.06);
       }
@@ -2182,9 +2449,18 @@ function createGame() {
   }
 
   function cleanupEnemies() {
+    let queenDied = false;
     for (let i = game.enemies.length - 1; i >= 0; i--) {
       const enemy = game.enemies[i];
       if (enemy.hp <= 0) {
+        if (enemy.type === "queen_worker") {
+          // Worker: partikel kecil, tanpa XP/koin
+          for (let j = 0; j < 5; j++)
+            game.particles.push({ x: enemy.x, y: enemy.y, vx: Math.cos(j * 1.26) * 1.8, vy: Math.sin(j * 1.26) * 1.8, life: 18, col: "#9b59b6" });
+          game.enemies.splice(i, 1);
+          continue;
+        }
+        if (enemy.type === "boss" && enemy.bossType === "boss_queen") queenDied = true;
         const POINTS   = { boss: 90, shooter: 18, charger: 16, sniper: 22, tank: 28, sprinter: 14, drone: 12, shielder: 24, healer: 20 };
         const COINS    = { boss: 10, shooter: 4,  charger: 3,  sniper: 5,  tank: 6,  sprinter: 3,  drone: 3,  shielder: 5,  healer: 4  };
         const COIN_VAL = { boss: 8,  shooter: 3,  charger: 2,  sniper: 4,  tank: 5,  sprinter: 2,  drone: 2,  shielder: 4,  healer: 3  };
@@ -2196,6 +2472,16 @@ function createGame() {
           game.particles.push({ x: enemy.x, y: enemy.y, vx: Math.cos(j) * 2.8, vy: Math.sin(j) * 2.8, life: 28, col });
         play(90, 0.08, "sawtooth", 0.05);
         game.enemies.splice(i, 1);
+      }
+    }
+    // Queen terbunuh: semua worker langsung mati
+    if (queenDied) {
+      for (let i = game.enemies.length - 1; i >= 0; i--) {
+        if (game.enemies[i].type === "queen_worker") {
+          for (let j = 0; j < 5; j++)
+            game.particles.push({ x: game.enemies[i].x, y: game.enemies[i].y, vx: Math.cos(j * 1.26) * 1.8, vy: Math.sin(j * 1.26) * 1.8, life: 18, col: "#9b59b6" });
+          game.enemies.splice(i, 1);
+        }
       }
     }
   }
@@ -2274,7 +2560,7 @@ function createGame() {
     ctx.save();
     ctx.translate(enemy.x, enemy.y);
     ctx.rotate(enemy.ang || 0);
-    const COLORS = { boss: "#ff9ea8", shooter: "#8bc8ff", charger: "#ff687d", sniper: "#b39ddb", tank: "#ef9a9a", sprinter: "#ffee58", drone: "#ffb8b8", shielder: "#80cbc4", healer: "#a5d6a7" };
+    const COLORS = { boss: "#ff9ea8", shooter: "#8bc8ff", charger: "#ff687d", sniper: "#b39ddb", tank: "#ef9a9a", sprinter: "#ffee58", drone: "#ffb8b8", shielder: "#80cbc4", healer: "#a5d6a7", queen_worker: "#c39dff" };
     // Stun: grey tint
     const col = (enemy.stunTimer || 0) > 0 ? "#9e9e9e" : (COLORS[enemy.type] || "#ffb8b8");
     ctx.fillStyle = col;
@@ -2332,6 +2618,23 @@ function createGame() {
         }
         ctx.closePath(); ctx.fill();
         ctx.shadowBlur = 0;
+      } else if (bt === "boss_queen") {
+        // Swarm Queen: hexagon body + rotating orbiting particles
+        ctx.fillStyle = (enemy.stunTimer || 0) > 0 ? "#9e9e9e" : "#9b59b6";
+        ctx.shadowColor = "#9b59b6"; ctx.shadowBlur = 18;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+          i === 0 ? ctx.moveTo(Math.cos(a) * enemy.r, Math.sin(a) * enemy.r) : ctx.lineTo(Math.cos(a) * enemy.r, Math.sin(a) * enemy.r);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+        // Orbiting worker indicator dots
+        ctx.fillStyle = "#c39dff";
+        for (let i = 0; i < 6; i++) {
+          const a = (Date.now() / 600) + i * Math.PI / 3;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * enemy.r * 1.4, Math.sin(a) * enemy.r * 1.4, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
       } else {
         ctx.fillStyle = col;
         ctx.shadowColor = "#ff9ea8"; ctx.shadowBlur = 16;
@@ -2422,6 +2725,15 @@ function createGame() {
       ctx.fillRect(-enemy.r * 0.65, -3, enemy.r * 1.3, 6);
       ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(-enemy.r, enemy.r + 4, enemy.r * 2, 4);
       ctx.fillStyle = "#a5d6a7"; ctx.fillRect(-enemy.r, enemy.r + 4, enemy.r * 2 * Math.max(0, enemy.hp / enemy.maxHp), 4);
+    } else if (enemy.type === "queen_worker") {
+      // Diamond shape dengan warna ungu, glow saat boid bergerak berkelompok
+      ctx.fillStyle = (enemy.stunTimer || 0) > 0 ? "#9e9e9e" : "#c39dff";
+      ctx.shadowColor = "#9b59b6"; ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(0, -enemy.r); ctx.lineTo(enemy.r, 0);
+      ctx.lineTo(0, enemy.r); ctx.lineTo(-enemy.r, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0;
     } else {
       // Default triangle (drone, shooter, charger)
       ctx.beginPath();
@@ -2832,6 +3144,16 @@ function createGame() {
       return;
     }
     updatePlayer();
+    // Recompute Dijkstra flow field setiap 30 frame
+    if (game.flowFieldTimer <= 0) {
+      const pc = cellOf(game.player.x, game.player.y);
+      game.flowField = computeFlowField(pc.x, pc.y);
+      game.flowFieldTimer = 30;
+    }
+    game.flowFieldTimer--;
+    // Bangun QuadTree musuh sekali per frame (Divide & Conquer spatial partitioning)
+    game.enemyQt = new QuadTree({ x: 0, y: 0, w: W, h: H });
+    for (const e of game.enemies) game.enemyQt.insert({ x: e.x, y: e.y, entity: e });
     updateEnemies();
     updateProjectiles();
     updateCoins();
