@@ -81,7 +81,7 @@
         document.getElementById('resetSkillModal').style.display = 'none';
         if (typeof window._resetSkillTree === 'function') window._resetSkillTree();
       });
-      // Close on backdrop click
+      
       document.getElementById('resetSkillModal').addEventListener('click', function(e) {
         if (e.target === this) this.style.display = 'none';
       });

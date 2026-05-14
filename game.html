@@ -253,14 +253,14 @@
         }, 1000);
       }, 1000);
 
-      // Skip on click — instant dismiss
+      
       overlay.addEventListener('click', () => {
         clearTimeout(startDelay);
         clearInterval(tickTimer);
         launchGame(true);
       });
 
-      // Wire pause panel buttons (after app.js loads)
+      
       window.addEventListener('load', () => {
         const pvs = document.getElementById('pauseVolumeSlider');
         const pvl = document.getElementById('pauseVolumeLabel');

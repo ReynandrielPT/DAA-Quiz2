@@ -3,15 +3,15 @@
 // dari O(n²) brute-force menjadi O(n log n) dengan query O(log n + k).
 class QuadTree {
   constructor(bounds, capacity = 6) {
-    // bounds = {x, y, w, h} — area yang dicakup node ini
+    
     this.bounds = bounds;
     this.capacity = capacity;
-    this.points = []; // [{x, y, entity}]
+    this.points = []; 
     this.divided = false;
     this.nw = this.ne = this.sw = this.se = null;
   }
 
-  // Divide: bagi node menjadi 4 kuadran (NW, NE, SW, SE)
+  
   _subdivide() {
     const { x, y, w, h } = this.bounds;
     const hw = w / 2, hh = h / 2;
@@ -20,7 +20,7 @@ class QuadTree {
     this.sw = new QuadTree({ x,         y: y + hh, w: hw, h: hh }, this.capacity);
     this.se = new QuadTree({ x: x + hw, y: y + hh, w: hw, h: hh }, this.capacity);
     this.divided = true;
-    // Pindahkan titik lama ke anak
+    
     for (const p of this.points) this._insertIntoChildren(p);
     this.points = [];
   }
@@ -40,7 +40,7 @@ class QuadTree {
              b.y >= a.y + a.h || b.y + b.h <= a.y);
   }
 
-  // Sisipkan titik ke dalam pohon; subdivide jika kapasitas penuh (Divide step)
+  
   insert(point) {
     if (!this._contains(this.bounds, point.x, point.y)) return false;
     if (!this.divided && this.points.length < this.capacity) {
@@ -51,8 +51,8 @@ class QuadTree {
     return this._insertIntoChildren(point);
   }
 
-  // Query: kembalikan semua entity yang titiknya berada dalam range {x, y, w, h}
-  // Conquer: gabungkan hasil dari sub-pohon yang berpotongan dengan range
+  
+  
   query(range, found = []) {
     if (!this._intersects(this.bounds, range)) return found;
     if (!this.divided) {
@@ -68,7 +68,7 @@ class QuadTree {
     return found;
   }
 
-  // Reset pohon untuk dipakai ulang di frame berikutnya
+  
   clear() {
     this.points = [];
     this.divided = false;

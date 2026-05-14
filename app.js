@@ -108,38 +108,38 @@ const ARMOR = {
 };
 
 const SKILL_TREE = [
-  // Mobility — thrusters branches into sprint (passive path) and dash_i (active path)
+  
   { id:"thrusters",    branch:"Mobility", tier:1, parent:null,          name:"Thrusters",      cost:1, type:"passive", desc:"Speed +0.35" },
   { id:"sprint",       branch:"Mobility", tier:2, parent:"thrusters",   name:"Sprint",         cost:2, type:"passive", desc:"Speed +0.25, dash cd -20%",          side:"left" },
   { id:"dash_i",       branch:"Mobility", tier:2, parent:"thrusters",   name:"Dash I",         cost:2, type:"active",  cd:240,  desc:"Dash in move direction (Space)", side:"right" },
   { id:"dash_ii",      branch:"Mobility", tier:3, parent:"sprint",      name:"Dash II",        cost:3, type:"active",  cd:240,  desc:"Two dash charges before cooldown" },
-  // Defense — reactor branches into armorweave (passive path) and shieldburst (active path)
+  
   { id:"reactor",      branch:"Defense",  tier:1, parent:null,          name:"Reactor Core",   cost:1, type:"passive", desc:"Max HP +25" },
   { id:"armorweave",   branch:"Defense",  tier:2, parent:"reactor",     name:"Armor Weave",    cost:1, type:"passive", desc:"Damage taken -15%",                  side:"left" },
   { id:"shieldburst",  branch:"Defense",  tier:2, parent:"reactor",     name:"Shield Burst",   cost:2, type:"active",  cd:720,  desc:"3s personal shield absorbs 40 dmg", side:"right" },
   { id:"barrier",      branch:"Defense",  tier:3, parent:"armorweave",  name:"Barrier",        cost:3, type:"active",  cd:1500, desc:"6s invulnerability + 30% speed" },
-  // Offense — targeting branches into overdrive (cooldown path) and railmaster (damage path)
+  
   { id:"targeting",    branch:"Offense",  tier:1, parent:null,          name:"Targeting Array",cost:1, type:"passive", desc:"Seeker turn speed +25%" },
   { id:"overdrive",    branch:"Offense",  tier:2, parent:"targeting",   name:"Overdrive Rig",  cost:2, type:"passive", desc:"Cooldown -18%",                      side:"left" },
   { id:"railmaster",   branch:"Offense",  tier:2, parent:"targeting",   name:"Rail Mastery",   cost:2, type:"passive", desc:"Rail pierce +1, dmg +5",             side:"right" },
   { id:"dualfire",     branch:"Offense",  tier:3, parent:"overdrive",   name:"Dual Fire",      cost:3, type:"active",  cd:1200, desc:"Fire 2 bullets simultaneously 5s" },
-  // Utility — salvage branches into medkit (heal path) and cloak (stealth path)
+  
   { id:"salvage",      branch:"Utility",  tier:1, parent:null,          name:"Salvage Drone",  cost:1, type:"passive", desc:"Coin gain +20%" },
   { id:"medkit",       branch:"Utility",  tier:2, parent:"salvage",     name:"Medkit",         cost:2, type:"active",  cd:1200, desc:"Instant +30 HP",             side:"left" },
   { id:"cloak",        branch:"Utility",  tier:2, parent:"salvage",     name:"Stealth Cloak",  cost:2, type:"active",  cd:1080, desc:"3s enemies stop-chase, player fades", side:"right" },
   { id:"ghost",        branch:"Utility",  tier:3, parent:"medkit",      name:"Ghost Mode",     cost:3, type:"active",  cd:1800, desc:"6s full invisibility + speed +1" },
-  // Combat — quickreload branches into extendmag (magazine path) and grenademaster (explosive path)
+  
   { id:"quickreload",  branch:"Combat",   tier:1, parent:null,          name:"Quick Reload",   cost:1, type:"passive", desc:"Reload time -25%" },
   { id:"extendmag",    branch:"Combat",   tier:2, parent:"quickreload", name:"Extended Mag",   cost:1, type:"passive", desc:"Clip size +50%",                     side:"left" },
   { id:"grenademaster",branch:"Combat",   tier:2, parent:"quickreload", name:"Grenade Master", cost:2, type:"active",  cd:480,  desc:"Throw frag grenade at cursor",   side:"right" },
   { id:"bombout",      branch:"Combat",   tier:3, parent:"extendmag",   name:"Bomb Out",       cost:3, type:"active",  cd:900,  desc:"Stun grenade, stuns all in 120px for 3s" },
-  // Tech — homing branches into splash (explosion path) and stunamp (cc path)
+  
   { id:"homing",       branch:"Tech",     tier:1, parent:null,          name:"Homing Upgrade", cost:1, type:"passive", desc:"Missile turn speed +50%" },
   { id:"splash",       branch:"Tech",     tier:2, parent:"homing",      name:"Splash Radius",  cost:2, type:"passive", desc:"Explosion radius +40%",              side:"left" },
   { id:"stunamp",      branch:"Tech",     tier:2, parent:"homing",      name:"Stun Amp",       cost:2, type:"passive", desc:"Stun duration x1.5",                 side:"right" },
   { id:"warhead",      branch:"Tech",     tier:3, parent:"splash",      name:"Warhead",        cost:3, type:"active",  cd:1800, desc:"Massive airstrike at cursor, 80px radius" },
 ];
-const SKILLS = SKILL_TREE; // backwards compat alias
+const SKILLS = SKILL_TREE; 
 const SKILL_CD = Object.fromEntries(SKILL_TREE.filter(s=>s.type==="active").map(s=>[s.id,s.cd]));
 
 function xpForLevel(lv) { return Math.round(100 * Math.pow(lv, 1.4)); }
@@ -301,7 +301,7 @@ function setProfile(name) {
 }
 
 function unlockSkills() {
-  // Legacy score-based compat: also mark skills in profile.skills for loadout()
+  
   for (const s of SKILL_TREE)
     if (profile.unlockedSkills[s.id]) profile.skills[s.id] = true;
 }
@@ -332,7 +332,7 @@ function gainXp(amount) {
 
 function checkLevelUp(game) {
   if (!game) return;
-  const leveled = gainXp(0); // check without adding
+  const leveled = gainXp(0); 
   if (leveled) {
     game.waveAnnounce = { text: `LEVEL UP! → Lv.${profile.level}  (+${(profile.level % 5 === 0) ? 2 : 1} SP)`, timer: 120, boss: false };
   }
@@ -584,7 +584,7 @@ function renderAttributesPage() {
   if (!root) return;
   root.style.display = "block";
 
-  // ── Reset skill tree ─────────────────────────────────────────────────────
+  
   window._resetSkillTree = function() {
     if ((profile.coins || 0) < 500) {
       const modal = dom("resetSkillModal");
@@ -620,7 +620,7 @@ function renderAttributesPage() {
     saveAll(); renderAttributesPage();
   };
 
-  // ── Slot bar ─────────────────────────────────────────────────────────────
+  
   const slotBox = (label, key, skillId) => {
     const s = SKILL_TREE.find(x => x.id === skillId);
     const filled = !!skillId;
@@ -650,7 +650,7 @@ function renderAttributesPage() {
         align-self:center">Reset Tree (500c)</button>
   </div>`;
 
-  // ── Binary-tree layout ───────────────────────────────────────────────────
+  
   const BRANCHES = ["Mobility","Defense","Offense","Utility","Combat","Tech"];
   const BRANCH_COLORS = {
     Mobility:"#69efcf", Defense:"#8bc8ff", Offense:"#ff687d",
@@ -666,15 +666,15 @@ function renderAttributesPage() {
   };
 
   const R             = 20;
-  const CHILD_OFFSET  = 30;   // px left/right of branch center for tier-2 nodes
-  const BX            = [65, 185, 305, 425, 545, 665]; // branch centers, 120px apart
-  const rootX         = Math.round((BX[0] + BX[5]) / 2); // 365
+  const CHILD_OFFSET  = 30;   
+  const BX            = [65, 185, 305, 425, 545, 665]; 
+  const rootX         = Math.round((BX[0] + BX[5]) / 2); 
   const rootY         = 30;
   const tierY         = { 1: 120, 2: 245, 3: 380 };
-  const treeW         = BX[5] + CHILD_OFFSET + R + 16;  // ~731
-  const treeH         = tierY[3] + R + 28;              // ~428
+  const treeW         = BX[5] + CHILD_OFFSET + R + 16;  
+  const treeH         = tierY[3] + R + 28;              
 
-  // Build nodePos — tier-2 nodes split left/right, tier-3 inherits parent x
+  
   const nodePos = {};
   SKILL_TREE.forEach(s => {
     const bi = BRANCHES.indexOf(s.branch);
@@ -692,10 +692,10 @@ function renderAttributesPage() {
     nodePos[s.id] = { x, y, branch: s.branch };
   });
 
-  // ── SVG edges ────────────────────────────────────────────────────────────
+  
   let edges = "";
 
-  // Root → each tier-1 (cubic bezier)
+  
   SKILL_TREE.filter(s => s.tier === 1).forEach(s => {
     const bx  = nodePos[s.id].x;
     const by  = tierY[1];
@@ -705,7 +705,7 @@ function renderAttributesPage() {
       stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round"/>`;
   });
 
-  // All other parent→child edges (diagonal for tier-1→tier-2 Y-split, vertical for tier-2→tier-3)
+  
   SKILL_TREE.forEach(s => {
     if (!s.parent) return;
     const f = nodePos[s.parent], t = nodePos[s.id];
@@ -721,7 +721,7 @@ function renderAttributesPage() {
       stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
   });
 
-  // ── Legend bar (above tree, outside absolute container) ──────────────────
+  
   const legendBar = `<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;padding:0 4px">
     ${BRANCHES.map(b => `<span style="display:flex;align-items:center;gap:5px;font-size:10px;
       color:${BRANCH_COLORS[b]};letter-spacing:.06em;text-transform:uppercase">
@@ -729,7 +729,7 @@ function renderAttributesPage() {
         flex-shrink:0;display:inline-block"></span>${b}</span>`).join("")}
   </div>`;
 
-  // ── Root node (decorative ★) ──────────────────────────────────────────────
+  
   const rootNode = `<div style="position:absolute;left:${rootX - R}px;top:${rootY - R}px;
     width:${R*2}px;height:${R*2}px;border-radius:50%;
     background:rgba(105,239,207,0.1);border:2px solid rgba(105,239,207,0.4);
@@ -738,14 +738,14 @@ function renderAttributesPage() {
     <span style="font-size:14px;color:rgba(105,239,207,0.7)">★</span>
   </div>`;
 
-  // ── Branch name labels above tier-1 nodes ────────────────────────────────
+  
   const branchLabels = BRANCHES.map((b, bi) =>
     `<div style="position:absolute;left:${BX[bi] - 30}px;top:${tierY[1] - R - 20}px;
       width:60px;text-align:center;font-size:7px;letter-spacing:.09em;text-transform:uppercase;
       color:${BRANCH_COLORS[b]};opacity:0.75;pointer-events:none">${b}</div>`
   ).join("");
 
-  // ── Circle nodes ──────────────────────────────────────────────────────────
+  
   const circles = SKILL_TREE.map(s => {
     const p        = nodePos[s.id];
     const owned    = !!profile.unlockedSkills[s.id];
@@ -790,7 +790,7 @@ function renderAttributesPage() {
     </div>${nameLabel}`;
   }).join("");
 
-  // ── Detail panel ──────────────────────────────────────────────────────────
+  
   const detailPanel = `<div id="skillDetailPanel"
     style="min-width:200px;width:210px;flex-shrink:0;background:rgba(5,8,20,0.9);
       border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:18px;
@@ -811,7 +811,7 @@ function renderAttributesPage() {
       ${detailPanel}
     </div>`;
 
-  // ── Node interactions ─────────────────────────────────────────────────────
+  
   let selectedId = null;
   root.querySelectorAll("[data-nodeid]").forEach(el => {
     const id = el.dataset.nodeid;
@@ -903,15 +903,15 @@ function renderAttributesPage() {
     });
   }
 
-  // ── DP Skill Optimizer ───────────────────────────────────────────────────
-  // Algoritma: Kahn's Topological Sort + Group Knapsack DP
-  // Mencari kombinasi skill terbaik dalam budget SP yang tersedia
-  // Kompleksitas: O(B × S × SP) — B=branches, S=subsets/branch, SP=skill points
+  
+  
+  
+  
   window._showOptimalBuild = function() {
     const availSP = profile.skillPoints || 0;
     const unlocked = profile.unlockedSkills || {};
 
-    // Skor efektivitas tiap skill (domain knowledge)
+    
     const SCORES = {
       thrusters:6, sprint:9,    dash_i:11,       dash_ii:15,
       reactor:7,   armorweave:10, shieldburst:12, barrier:17,
@@ -921,7 +921,7 @@ function renderAttributesPage() {
       homing:6,    splash:10,   stunamp:9,         warhead:16,
     };
 
-    // Step 1: Kahn's Algorithm — topological sort pada DAG skill tree
+    
     const inDeg = {}, children = {};
     for (const s of SKILL_TREE) { inDeg[s.id] = 0; children[s.id] = []; }
     for (const s of SKILL_TREE) { if (s.parent) { inDeg[s.id]++; children[s.parent].push(s.id); } }
@@ -933,8 +933,8 @@ function renderAttributesPage() {
       for (const c of children[id]) { if (--inDeg[c] === 0) queue.push(c); }
     }
 
-    // Step 2: Enumerate valid subsets per branch
-    // Valid = respects parent-child dependency, menggunakan topological order
+    
+    
     const BRANCHES = ["Mobility","Defense","Offense","Utility","Combat","Tech"];
     function enumBranchSubsets(branch) {
       const nodes = topoOrder
@@ -961,8 +961,8 @@ function renderAttributesPage() {
 
     const branchSubsets = BRANCHES.map(b => enumBranchSubsets(b));
 
-    // Step 3: Group Knapsack DP
-    // dp[bi+1][j] = skor terbaik menggunakan branch 0..bi dengan j SP
+    
+    
     const B = BRANCHES.length;
     const dp = Array.from({ length: B + 1 }, () => new Array(availSP + 1).fill(0));
     const chosen = Array.from({ length: B + 1 }, () => new Array(availSP + 1).fill(0));
@@ -970,7 +970,7 @@ function renderAttributesPage() {
     for (let bi = 0; bi < B; bi++) {
       for (let j = 0; j <= availSP; j++) {
         dp[bi + 1][j] = dp[bi][j];
-        chosen[bi + 1][j] = 0; // pilih subset kosong (index 0)
+        chosen[bi + 1][j] = 0; 
         const subs = branchSubsets[bi];
         for (let si = 1; si < subs.length; si++) {
           const sub = subs[si];
@@ -984,7 +984,7 @@ function renderAttributesPage() {
       }
     }
 
-    // Backtrack untuk rekonstruksi skill yang dipilih
+    
     let j = availSP;
     const recommended = new Set();
     let totalCost = 0;
@@ -998,11 +998,11 @@ function renderAttributesPage() {
       j -= sub.cost;
     }
 
-    // Tampilkan hasil: highlight node di tree + popup
+    
     const existing = dom("dpResultPopup");
     if (existing) existing.remove();
 
-    // Highlight recommended nodes dengan gold border
+    
     document.querySelectorAll("[data-nodeid]").forEach(el => {
       el.style.outline = recommended.has(el.dataset.nodeid) ? "3px solid #ffd36d" : "";
     });
@@ -1066,7 +1066,7 @@ function renderSettingsPage() {
       if (status) status.textContent = "Account reset.";
     };
 
-  // Keybind editor
+  
   const keybindTable = dom("keybindTable");
   if (keybindTable) {
     const ks = state.settings.keys || {};
@@ -1114,7 +1114,7 @@ function renderSettingsPage() {
 function createGame() {
   const canvas = dom("gameCanvas");
   const ctx = canvas.getContext("2d");
-  // Polyfill roundRect for older browsers
+  
   if (!ctx.roundRect) {
     ctx.roundRect = function(x, y, w, h, r) {
       const rad = Math.min(r, w / 2, h / 2);
@@ -1263,17 +1263,17 @@ function createGame() {
       }
     }
     
-    return null; // Jalur tidak ditemukan
+    return null; 
   }
 
-  // Dijkstra Flow Field — Single-Source Shortest Path dari posisi player
-  // Kompleksitas: O(V log V) sekali, vs O(k × A*) untuk k musuh individual
-  // Mengisi seluruh grid dengan arah "flow" menuju player.
-  // flowField.get((row<<16)|col) = {nextCol, nextRow} → cell berikutnya menuju player
+  
+  
+  
+  
   function computeFlowField(playerCol, playerRow) {
     const heap = new MinHeap();
     const dist = new Map();
-    const came = new Map(); // came[key] = {x: col, y: row} satu langkah menuju player
+    const came = new Map(); 
 
     const startKey = (playerRow << 16) | playerCol;
     dist.set(startKey, 0);
@@ -1296,20 +1296,20 @@ function createGame() {
         const newDist = curDist + 1;
         if (!dist.has(nKey) || newDist < dist.get(nKey)) {
           dist.set(nKey, newDist);
-          // Dari (nx,ny), langkah menuju player = balik ke (cur.x, cur.y)
+          
           came.set(nKey, { x: cur.x, y: cur.y });
           heap.push({ x: nx, y: ny, f: newDist });
         }
       }
     }
-    return came; // came adalah flowField
+    return came; 
   }
 
   function generateArena() {
     const difficulty = DIFFICULTY[state.settings.difficulty] || DIFFICULTY.relaxed;
     obstacles = new Set();
 
-    // Kruskal's MST: build a spanning tree of grid cells, open corridor = MST edges
+    
     const parent = new Array(cols * rows);
     const rank   = new Array(cols * rows).fill(0);
     for (let i = 0; i < parent.length; i++) parent[i] = i;
@@ -1324,7 +1324,7 @@ function createGame() {
     };
     const idx = (x, y) => y * cols + x;
 
-    // Collect all edges and shuffle
+    
     const edges = [];
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
@@ -1337,7 +1337,7 @@ function createGame() {
       [edges[i], edges[j]] = [edges[j], edges[i]];
     }
 
-    // MST open set — these cells are on open corridors
+    
     const openCells = new Set();
     for (const [a, b, x1, y1, x2, y2] of edges) {
       if (union(a, b)) {
@@ -1346,10 +1346,10 @@ function createGame() {
       }
     }
 
-    // Mark cells NOT in MST as potential obstacles, but keep density matching difficulty
+    
     const targetObs = difficulty.obstacleCount + Math.floor(Math.random() * 4);
     const safe = new Set();
-    // Safe zone: player spawn (top-left 2×2) and all edges (enemy spawns)
+    
     for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) safe.add(cellKey(x, y));
     for (let x = 0; x < cols; x++) { safe.add(cellKey(x, 0)); safe.add(cellKey(x, rows - 1)); }
     for (let y = 0; y < rows; y++) { safe.add(cellKey(0, y)); safe.add(cellKey(cols - 1, y)); }
@@ -1413,6 +1413,7 @@ function createGame() {
         dashVy: 0,
         dashFrames: 0,
         graceTimer: 240,
+        lastDamageTime: 0,
       },
       load,
       bullets: [],
@@ -1460,7 +1461,7 @@ function createGame() {
     const scale = diff.enemyScale;
     const wave = game.wave;
     const roll = Math.random();
-    // Wave-scaled spawn table: later waves bring harder enemies
+    
     const snipThresh    = Math.min(0.10, 0.03 + wave * 0.007);
     const tankThresh    = snipThresh  + Math.min(0.07, 0.01 + wave * 0.004);
     const sprintThresh  = tankThresh  + Math.min(0.09, 0.02 + wave * 0.005);
@@ -1667,7 +1668,7 @@ function createGame() {
       else pushBullet(0, 8, load.weapon.damage);
       play(560, 0.05, "triangle", 0.04);
     } else if (load.weapon.kind === "railgun") {
-      // Instant beam — damage all enemies along the ray
+      
       const dmg = load.weapon.damage + (load.railBonus || 0);
       game.railgunBeam = { x1: p.x, y1: p.y, ang, life: 10 };
       for (const enemy of game.enemies) {
@@ -1738,7 +1739,7 @@ function createGame() {
         p.dashFrames = 10;
         p.dashCharges--;
         if (p.dashCharges <= 0) game.cooldowns[skillId] = Math.round(cd * (game.load.dashCdMul || 1));
-        else game.cooldowns[skillId] = 0; // don't start cd until charges exhausted
+        else game.cooldowns[skillId] = 0; 
         play(560, 0.05, "triangle", 0.04);
       }
     } else if (skillId === "shieldburst") {
@@ -1826,9 +1827,10 @@ function createGame() {
 
   function damagePlayer(amount) {
     const p = game.player;
-    if ((p.graceTimer || 0) > 0) return;  // spawn grace period
-    if ((p.barrierTimer || 0) > 0) return; // invulnerable
-    if ((p.ghostTimer || 0) > 0) return;   // fully invisible = no collision
+    if ((p.graceTimer || 0) > 0) return;  
+    if ((p.barrierTimer || 0) > 0) return; 
+    if ((p.ghostTimer || 0) > 0) return;   
+    p.lastDamageTime = 0; 
     const actual = Math.max(1, amount * (1 - game.load.damageReduction));
     if (p.shield) {
       p.shield = false;
@@ -1857,23 +1859,42 @@ function createGame() {
   function updatePlayer() {
     const p = game.player;
 
-    // Tick grace and active skill timers
+    
     if ((p.graceTimer || 0) > 0) p.graceTimer--;
     if (p.cloakTimer > 0) p.cloakTimer--;
     if (p.ghostTimer > 0) p.ghostTimer--;
     if (p.barrierTimer > 0) p.barrierTimer--;
     if (p.dualFireTimer > 0) p.dualFireTimer--;
 
-    // Tick cooldowns
+    
+    p.lastDamageTime++;
+    if (p.lastDamageTime >= 360 && p.hp < p.maxHp) {
+      if ((p.lastDamageTime - 360) % 300 === 0) {
+        p.hp = Math.min(p.maxHp, p.hp + 2);
+        
+        for (let i = 0; i < 5; i++) {
+          game.particles.push({
+            x: p.x + (Math.random() - 0.5) * 24,
+            y: p.y + (Math.random() - 0.5) * 24,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: -0.8,
+            life: 35,
+            col: "#69efcf"
+          });
+        }
+      }
+    }
+
+    
     for (const id of Object.keys(game.cooldowns)) {
       if (game.cooldowns[id] > 0) game.cooldowns[id]--;
     }
 
-    // Replenish dash charges when cooldown finishes
+    
     const dashSkill = profile.unlockedSkills && profile.unlockedSkills.dash_ii ? "dash_ii" : "dash_i";
-    if ((game.cooldowns[dashSkill] || 0) === 1) p.dashCharges = game.load.dashCharges || 0; // refill as cd expires
+    if ((game.cooldowns[dashSkill] || 0) === 1) p.dashCharges = game.load.dashCharges || 0; 
 
-    // Barrier gives speed boost
+    
     const speedMul = p.barrierTimer > 0 ? 1.3 : 1;
 
     const ks = state.settings.keys || {};
@@ -1895,7 +1916,7 @@ function createGame() {
       }
     }
 
-    // Dash impulse
+    
     if (p.dashFrames > 0) {
       p.x = Math.max(p.r, Math.min(W - p.r, p.x + p.dashVx));
       p.y = Math.max(p.r, Math.min(H - p.r, p.y + p.dashVy));
@@ -1920,7 +1941,7 @@ function createGame() {
       if (autoFire ? mouse.down : mouse.justPressed) {
         if (p.ammo > 0) {
           fireWeapon();
-          if ((p.dualFireTimer || 0) > 0) fireWeapon(); // dual fire: two shots per trigger
+          if ((p.dualFireTimer || 0) > 0) fireWeapon(); 
           p.ammo--;
           p.cooldown = game.load.cooldown;
           if (p.ammo <= 0) startReload();
@@ -1959,12 +1980,12 @@ function createGame() {
     for (let i = game.enemies.length - 1; i >= 0; i--) {
       const enemy = game.enemies[i];
 
-      // Stun: skip all movement and shooting
+      
       if (enemy.stunTimer > 0) { enemy.stunTimer--; continue; }
 
       const enemyCell = cellOf(enemy.x, enemy.y);
 
-      // Healer: seek most-wounded nearby ally and heal
+      
       if (enemy.type === "healer") {
         enemy.healTimer = (enemy.healTimer || 0) + 1;
         if (enemy.healTimer >= 80) {
@@ -1979,7 +2000,7 @@ function createGame() {
         }
       }
 
-      // Boss attack patterns
+      
       if (enemy.type === "boss") {
         enemy.shootTimer--;
         if (enemy.shootTimer <= 0) {
@@ -2040,7 +2061,7 @@ function createGame() {
             enemy.laserAngle = ((enemy.laserAngle || 0) + 0.25) % (Math.PI * 2);
             enemy.shootTimer = 55;
           } else if (bt === "boss_queen") {
-            // 12-bullet circular burst
+            
             for (let j = 0; j < 12; j++) {
               const a = (Math.PI * 2 * j) / 12 + (enemy.laserAngle || 0);
               game.enemyBullets.push({ x: enemy.x, y: enemy.y, dx: Math.cos(a) * 2.2, dy: Math.sin(a) * 2.2, r: 3, life: 160, damage: 7 });
@@ -2050,7 +2071,7 @@ function createGame() {
           }
         }
 
-        // boss_chaser: charge toward player every 3 seconds
+        
         if (enemy.bossType === "boss_chaser") {
           enemy.chargeTimer = (enemy.chargeTimer || 180) - 1;
           if (enemy.chargeTimer <= 0) { enemy.chargeFrames = 60; enemy.chargeTimer = 180; }
@@ -2063,7 +2084,7 @@ function createGame() {
             enemy.y = Math.max(enemy.r, Math.min(H - enemy.r, enemy.y));
           }
         }
-        // boss_bomber: drop mines periodically
+        
         if (enemy.bossType === "boss_bomber") {
           enemy.bombTimer = (enemy.bombTimer || 90) - 1;
           if (enemy.bombTimer <= 0) {
@@ -2071,7 +2092,7 @@ function createGame() {
             enemy.bombTimer = 120;
           }
         }
-        // boss_queen: spawn worker drones yang menggunakan Boid flocking (via QuadTree)
+        
         if (enemy.bossType === "boss_queen") {
           enemy.queenSpawnTimer = (enemy.queenSpawnTimer || 50) - 1;
           const workerCount = game.enemies.filter(e => e.type === "queen_worker").length;
@@ -2091,7 +2112,7 @@ function createGame() {
         }
       }
 
-      // Shooter & sniper shoot toward player
+      
       if (enemy.type === "shooter" || enemy.type === "sniper") {
         enemy.shootTimer--;
         const shootAng = Math.atan2(game.player.y - enemy.y, game.player.x - enemy.x);
@@ -2105,12 +2126,12 @@ function createGame() {
         }
       }
 
-      // Cloak: enemies stop chasing when player is cloaked/ghosting
+      
       const playerCloaked = (game.player.cloakTimer || 0) > 0 || (game.player.ghostTimer || 0) > 0;
       if (playerCloaked && enemy.type !== "boss" && enemy.type !== "queen_worker") continue;
 
-      // Pathfinding: boss dan sniper tetap pakai A* (butuh presisi)
-      // Musuh lain pakai Dijkstra Flow Field (lebih efisien, otomatis mengepung)
+      
+      
       const usesFlowField = enemy.type !== "boss" && enemy.type !== "sniper";
       const directAng = Math.atan2(game.player.y - enemy.y, game.player.x - enemy.x);
       let pathAng = directAng;
@@ -2123,7 +2144,7 @@ function createGame() {
           pathAng = Math.atan2(nextCenter.y - enemy.y, nextCenter.x - enemy.x);
         }
       } else {
-        // A* untuk boss, sniper, dan queen_worker
+        
         const repathRate = enemy.type === "boss" ? 12 : enemy.type === "charger" ? 10 : enemy.type === "sprinter" ? 8 : 18;
         if (enemy.repath <= 0 || enemy.path === undefined || enemy.targetKey !== cellKey(startCell.x, startCell.y)) {
           enemy.path = aStar(enemyCell, startCell) ?? null;
@@ -2183,7 +2204,7 @@ function createGame() {
           enemy.y += Math.sin(ang) * enemy.speed;
         }
       } else if (enemy.type === "queen_worker") {
-        // Boid flocking menggunakan QuadTree neighbor query — O(log n + k) per worker
+        
         let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0;
         const boidR = 70;
         const neighbors = game.enemyQt
@@ -2194,16 +2215,16 @@ function createGame() {
           if (nb === enemy || nb.type !== "queen_worker") continue;
           const dx = nb.x - enemy.x, dy = nb.y - enemy.y;
           const d = Math.hypot(dx, dy) || 1;
-          // Separation: jauhi tetangga terlalu dekat
+          
           if (d < 28) { sepX -= dx / d; sepY -= dy / d; }
-          // Alignment: ikuti arah tetangga
+          
           aliX += Math.cos(nb.ang || 0);
           aliY += Math.sin(nb.ang || 0);
-          // Cohesion: gerak ke centroid tetangga
+          
           cohX += nb.x; cohY += nb.y;
           count++;
         }
-        let fx = Math.cos(directAng), fy = Math.sin(directAng); // target force
+        let fx = Math.cos(directAng), fy = Math.sin(directAng); 
         if (count > 0) {
           cohX = cohX / count - enemy.x;
           cohY = cohY / count - enemy.y;
@@ -2217,7 +2238,7 @@ function createGame() {
         enemy.y += (fy / fMag) * enemy.speed;
       } else if (enemy.type === "boss") {
         if (enemy.bossType !== "boss_chaser" || (enemy.chargeFrames || 0) <= 0) {
-          // boss_queen menjaga jarak 150-220px dari player
+          
           if (enemy.bossType === "boss_queen") {
             const dist = Math.hypot(game.player.x - enemy.x, game.player.y - enemy.y);
             if (dist < 150) {
@@ -2234,7 +2255,7 @@ function createGame() {
         }
       }
 
-      // Boundary clamp
+      
       enemy.x = Math.max(enemy.r, Math.min(W - enemy.r, enemy.x));
       enemy.y = Math.max(enemy.r, Math.min(H - enemy.r, enemy.y));
 
@@ -2269,8 +2290,8 @@ function createGame() {
         continue;
       }
       let keep = true;
-      // Quadtree query: O(log n + k) vs O(n) brute-force per bullet
-      const qr = 32; // max enemy radius + bullet radius
+      
+      const qr = 32; 
       const candidates = game.enemyQt
         ? game.enemyQt.query({ x: b.x - qr, y: b.y - qr, w: qr * 2, h: qr * 2 })
         : game.enemies;
@@ -2454,7 +2475,7 @@ function createGame() {
       const enemy = game.enemies[i];
       if (enemy.hp <= 0) {
         if (enemy.type === "queen_worker") {
-          // Worker: partikel kecil, tanpa XP/koin
+          
           for (let j = 0; j < 5; j++)
             game.particles.push({ x: enemy.x, y: enemy.y, vx: Math.cos(j * 1.26) * 1.8, vy: Math.sin(j * 1.26) * 1.8, life: 18, col: "#9b59b6" });
           game.enemies.splice(i, 1);
@@ -2474,7 +2495,7 @@ function createGame() {
         game.enemies.splice(i, 1);
       }
     }
-    // Queen terbunuh: semua worker langsung mati
+    
     if (queenDied) {
       for (let i = game.enemies.length - 1; i >= 0; i--) {
         if (game.enemies[i].type === "queen_worker") {
@@ -2544,7 +2565,7 @@ function createGame() {
     }
     ctx.shadowBlur = 0;
     ctx.restore();
-    // Trails for single/burst/sniper
+    
     if (b.trail) {
       for (let t = 0; t < b.trail.length; t++) {
         const tp = b.trail[t];
@@ -2561,7 +2582,7 @@ function createGame() {
     ctx.translate(enemy.x, enemy.y);
     ctx.rotate(enemy.ang || 0);
     const COLORS = { boss: "#ff9ea8", shooter: "#8bc8ff", charger: "#ff687d", sniper: "#b39ddb", tank: "#ef9a9a", sprinter: "#ffee58", drone: "#ffb8b8", shielder: "#80cbc4", healer: "#a5d6a7", queen_worker: "#c39dff" };
-    // Stun: grey tint
+    
     const col = (enemy.stunTimer || 0) > 0 ? "#9e9e9e" : (COLORS[enemy.type] || "#ffb8b8");
     ctx.fillStyle = col;
 
@@ -2619,7 +2640,7 @@ function createGame() {
         ctx.closePath(); ctx.fill();
         ctx.shadowBlur = 0;
       } else if (bt === "boss_queen") {
-        // Swarm Queen: hexagon body + rotating orbiting particles
+        
         ctx.fillStyle = (enemy.stunTimer || 0) > 0 ? "#9e9e9e" : "#9b59b6";
         ctx.shadowColor = "#9b59b6"; ctx.shadowBlur = 18;
         ctx.beginPath();
@@ -2629,7 +2650,7 @@ function createGame() {
         }
         ctx.closePath(); ctx.fill();
         ctx.shadowBlur = 0;
-        // Orbiting worker indicator dots
+        
         ctx.fillStyle = "#c39dff";
         for (let i = 0; i < 6; i++) {
           const a = (Date.now() / 600) + i * Math.PI / 3;
@@ -2641,7 +2662,7 @@ function createGame() {
         ctx.beginPath(); ctx.arc(0, 0, enemy.r, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
       }
-      // Boss shield ring
+      
       if ((enemy.shield || 0) > 0 && enemy.maxShield > 0) {
         const sFrac = enemy.shield / enemy.maxShield;
         ctx.strokeStyle = `rgba(130,180,255,${0.5 + sFrac * 0.5})`;
@@ -2650,7 +2671,7 @@ function createGame() {
         ctx.beginPath(); ctx.arc(0, 0, enemy.r + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sFrac); ctx.stroke();
         ctx.shadowBlur = 0;
       }
-      // Boss HP/Shield bars
+      
       const barY = enemy.r + 8;
       ctx.fillStyle = "rgba(0,0,0,0.5)";
       ctx.fillRect(-enemy.r, barY, enemy.r * 2, 6);
@@ -2669,12 +2690,12 @@ function createGame() {
         i === 0 ? ctx.moveTo(Math.cos(a) * enemy.r, Math.sin(a) * enemy.r) : ctx.lineTo(Math.cos(a) * enemy.r, Math.sin(a) * enemy.r);
       }
       ctx.closePath(); ctx.fill();
-      // Shield ring
+      
       if ((enemy.shield || 0) > 0 && enemy.maxShield > 0) {
         ctx.strokeStyle = "rgba(130,180,255,0.7)"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(0, 0, enemy.r + 5, 0, Math.PI * 2 * enemy.shield / enemy.maxShield); ctx.stroke();
       }
-      // HP + shield bars
+      
       ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(-enemy.r, enemy.r + 4, enemy.r * 2, 4);
       ctx.fillStyle = "#ef9a9a"; ctx.fillRect(-enemy.r, enemy.r + 4, enemy.r * 2 * Math.max(0, enemy.hp / enemy.maxHp), 4);
       if ((enemy.maxShield || 0) > 0) {
@@ -2696,14 +2717,14 @@ function createGame() {
       ctx.fillStyle = "rgba(255,238,88,0.2)";
       ctx.fillRect(-enemy.r * 2.5, -enemy.r * 0.25, enemy.r * 2, enemy.r * 0.5);
     } else if (enemy.type === "shielder") {
-      // Pentagon body
+      
       ctx.beginPath();
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
         i === 0 ? ctx.moveTo(Math.cos(a) * enemy.r, Math.sin(a) * enemy.r) : ctx.lineTo(Math.cos(a) * enemy.r, Math.sin(a) * enemy.r);
       }
       ctx.closePath(); ctx.fill();
-      // Shield arc
+      
       if ((enemy.shield || 0) > 0 && enemy.maxShield > 0) {
         ctx.strokeStyle = "rgba(130,220,255,0.85)"; ctx.lineWidth = 4;
         ctx.shadowColor = "#8bc8ff"; ctx.shadowBlur = 12;
@@ -2718,7 +2739,7 @@ function createGame() {
       }
     } else if (enemy.type === "healer") {
       ctx.beginPath(); ctx.arc(0, 0, enemy.r, 0, Math.PI * 2); ctx.fill();
-      // Pulsing green cross
+      
       const pulse = 0.8 + Math.sin(Date.now() / 200) * 0.2;
       ctx.fillStyle = `rgba(76,175,80,${pulse})`;
       ctx.fillRect(-3, -enemy.r * 0.65, 6, enemy.r * 1.3);
@@ -2726,7 +2747,7 @@ function createGame() {
       ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(-enemy.r, enemy.r + 4, enemy.r * 2, 4);
       ctx.fillStyle = "#a5d6a7"; ctx.fillRect(-enemy.r, enemy.r + 4, enemy.r * 2 * Math.max(0, enemy.hp / enemy.maxHp), 4);
     } else if (enemy.type === "queen_worker") {
-      // Diamond shape dengan warna ungu, glow saat boid bergerak berkelompok
+      
       ctx.fillStyle = (enemy.stunTimer || 0) > 0 ? "#9e9e9e" : "#c39dff";
       ctx.shadowColor = "#9b59b6"; ctx.shadowBlur = 8;
       ctx.beginPath();
@@ -2735,7 +2756,7 @@ function createGame() {
       ctx.closePath(); ctx.fill();
       ctx.shadowBlur = 0;
     } else {
-      // Default triangle (drone, shooter, charger)
+      
       ctx.beginPath();
       ctx.moveTo(enemy.r, 0);
       ctx.lineTo(-enemy.r * 0.6, enemy.r * 0.7);
@@ -2784,7 +2805,7 @@ function createGame() {
   function drawCanvasHud() {
     const p = game.player;
     const pad = 16;
-    // HP bar
+    
     const hpBarW = 160, hpBarH = 12;
     const hpFrac = Math.max(0, p.hp / p.maxHp);
     const hpColor = hpFrac > 0.5 ? "#69efcf" : hpFrac > 0.25 ? "#ffd36d" : "#ff687d";
@@ -2799,7 +2820,7 @@ function createGame() {
     ctx.font = "bold 12px Inter,system-ui,sans-serif";
     ctx.fillText(`HP  ${Math.ceil(p.hp)} / ${p.maxHp}`, pad, pad + hpBarH + 14);
 
-    // Ammo
+    
     const clipSize = Math.round(game.load.weapon.clipSize * (game.load.clipMul || 1));
     const reloadTimeEff = Math.round(game.load.weapon.reloadTime * (game.load.reloadMul || 1));
     ctx.fillStyle = "#9db1d2";
@@ -2817,7 +2838,7 @@ function createGame() {
       ctx.fillText(`${game.load.weapon.name}  ${p.ammo} / ${clipSize}`, pad, pad + hpBarH + 30);
     }
 
-    // Wave / Score top-right
+    
     ctx.textAlign = "right";
     ctx.fillStyle = "#9db1d2"; ctx.font = "13px Inter,system-ui,sans-serif";
     ctx.fillText(`WAVE  ${game.wave}`, W - pad, pad + 14);
@@ -2826,11 +2847,11 @@ function createGame() {
     ctx.fillStyle = "#ffd36d"; ctx.font = "12px Inter,system-ui,sans-serif";
     ctx.fillText(`${game.enemies.length} enemies`, W - pad, pad + 50);
 
-    // Run coins bottom-right
+    
     ctx.fillStyle = "#ffd36d"; ctx.font = "13px Inter,system-ui,sans-serif";
     ctx.fillText(`⬡ ${game.runCoins} coins`, W - pad, H - pad);
 
-    // XP bar (below HP)
+    
     const xpBarY = pad + hpBarH + 42;
     const xpFrac = Math.min(1, (profile.xp || 0) / xpForLevel(profile.level || 1));
     ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(pad, xpBarY, hpBarW, 5);
@@ -2838,7 +2859,7 @@ function createGame() {
     ctx.fillStyle = "#9db1d2"; ctx.font = "10px Inter,system-ui,sans-serif";
     ctx.fillText(`Lv.${profile.level || 1}  SP:${profile.skillPoints || 0}`, pad, xpBarY + 16);
 
-    // Skill cooldown icons bottom-center
+    
     const drawSkillIcon = (skillId, label, iconX, iconY, size) => {
       if (!skillId) return;
       const cd = SKILL_CD[skillId] || 600;
@@ -2863,7 +2884,7 @@ function createGame() {
     drawSkillIcon(profile.qSkill, "Q", icCx - 28, H - 26, 20);
     drawSkillIcon(profile.eSkill, "E", icCx + 28, H - 26, 20);
 
-    // Dash charge indicators near player
+    
     const totalDash = game.load.dashCharges || 0;
     if (totalDash > 0) {
       for (let di = 0; di < totalDash; di++) {
@@ -2876,7 +2897,7 @@ function createGame() {
       }
     }
 
-    // Active status indicators near player
+    
     if ((p.cloakTimer || 0) > 0) {
       ctx.fillStyle = "rgba(105,239,207,0.5)"; ctx.font = "10px Inter,system-ui,sans-serif";
       ctx.textAlign = "center"; ctx.fillText("CLOAKED", game.player.x, game.player.y - game.player.r - 8); ctx.textAlign = "left";
@@ -2890,7 +2911,7 @@ function createGame() {
       ctx.beginPath(); ctx.arc(game.player.x, game.player.y, game.player.r + 4, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Controls hint bottom-left
+    
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(0,0,0,0.4)";
     ctx.fillRect(pad, H - 46, 260, 38);
@@ -2908,7 +2929,7 @@ function createGame() {
     ctx.fillStyle = "#050814";
     ctx.fillRect(0, 0, W, H);
 
-    // Starfield
+    
     for (let i = 0; i < 80; i++) {
       const sx = (i * 137 + 17) % W;
       const sy = (i * 89 + 31) % H;
@@ -2917,7 +2938,7 @@ function createGame() {
       ctx.fillRect(sx, sy, 1, 1);
     }
 
-    // Grid
+    
     for (let x = 0; x < cols; x++)
       for (let y = 0; y < rows; y++) {
         ctx.strokeStyle = "rgba(255,255,255,0.018)";
@@ -2925,7 +2946,7 @@ function createGame() {
         ctx.strokeRect(x * cellW, y * cellH, cellW, cellH);
       }
 
-    // Obstacles
+    
     for (const key of obstacles) {
       const [x, y] = key.split(",").map(Number);
       const pos = centerOf({ x, y });
@@ -2937,7 +2958,7 @@ function createGame() {
       ctx.fill(); ctx.stroke();
     }
 
-    // Coins
+    
     for (const c of game.coins) {
       ctx.fillStyle = "#ffd36d";
       ctx.shadowColor = "#ffd36d"; ctx.shadowBlur = 8;
@@ -2945,7 +2966,7 @@ function createGame() {
       ctx.shadowBlur = 0;
     }
 
-    // Particles
+    
     for (const p of game.particles) {
       ctx.globalAlpha = Math.max(0, p.life / 28);
       ctx.fillStyle = p.col;
@@ -2953,7 +2974,7 @@ function createGame() {
     }
     ctx.globalAlpha = 1;
 
-    // Mines
+    
     for (const m of game.mines) {
       const mCol = m.armed ? "#ffd36d" : (m.fromEnemy ? "#ff6b7d" : "#8bc8ff");
       ctx.fillStyle = mCol;
@@ -2974,7 +2995,7 @@ function createGame() {
       }
     }
 
-    // Railgun beam flash
+    
     if (game.railgunBeam && game.railgunBeam.life > 0) {
       const rb = game.railgunBeam;
       rb.life--;
@@ -2991,7 +3012,7 @@ function createGame() {
       ctx.restore();
     }
 
-    // Enemy bullets
+    
     ctx.fillStyle = "#ff6b7d";
     ctx.shadowColor = "#ff6b7d"; ctx.shadowBlur = 6;
     for (const b of game.enemyBullets) {
@@ -2999,7 +3020,7 @@ function createGame() {
     }
     ctx.shadowBlur = 0;
 
-    // Missiles
+    
     for (const m of game.missiles) {
       ctx.save();
       ctx.translate(m.x, m.y);
@@ -3020,7 +3041,7 @@ function createGame() {
       }
     }
 
-    // Grenades
+    
     for (const g of game.grenades) {
       ctx.save();
       ctx.translate(g.x, g.y);
@@ -3031,13 +3052,13 @@ function createGame() {
       ctx.restore();
     }
 
-    // Player bullets
+    
     for (const b of game.bullets) drawBullet(b);
 
-    // Enemies
+    
     for (const enemy of game.enemies) drawEnemy(enemy);
 
-    // Player
+    
     const cloaked = (game.player.cloakTimer || 0) > 0;
     const ghosted = (game.player.ghostTimer || 0) > 0;
     ctx.globalAlpha = ghosted ? 0.15 : cloaked ? 0.35 : 1;
@@ -3055,25 +3076,25 @@ function createGame() {
     ctx.restore();
     ctx.globalAlpha = 1;
 
-    // Crosshair
-    ctx.strokeStyle = "rgba(255,255,255,0.2)";
-    ctx.lineWidth = 1;
+    
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 10, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mouse.x - 14, mouse.y); ctx.lineTo(mouse.x - 6, mouse.y); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mouse.x + 6, mouse.y); ctx.lineTo(mouse.x + 14, mouse.y); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y - 14); ctx.lineTo(mouse.x, mouse.y - 6); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y + 6); ctx.lineTo(mouse.x, mouse.y + 14); ctx.stroke();
 
-    // Canvas HUD
+    
     drawCanvasHud();
 
-    // Wave announce
+    
     if (game.waveAnnounce && game.waveAnnounce.timer > 0) {
       const t = game.waveAnnounce;
       const alpha = Math.min(1, t.timer / 30);
       ctx.globalAlpha = alpha;
       if (t.boss) {
-        // Dramatic boss banner
+        
         const tierLabel = t.tier >= 3 ? "TIER III" : t.tier >= 2 ? "TIER II" : "TIER I";
         ctx.fillStyle = "rgba(80,0,0,0.72)";
         ctx.fillRect(0, H / 2 - 70, W, 110);
@@ -3100,20 +3121,20 @@ function createGame() {
       ctx.shadowBlur = 0;
     }
 
-    // Pause overlay (only after initial countdown)
+    
     if (game.paused && !game.initialPause) {
       ctx.fillStyle = "rgba(0,0,0,0.55)";
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Cursor management
+    
     if (!game.running || (game.paused && !game.initialPause)) {
       canvas.style.cursor = "default";
     } else if (!game.paused) {
       canvas.style.cursor = "none";
     }
 
-    // Death overlay
+    
     if (!game.running && game.player.hp <= 0) {
       canvas.style.cursor = "default";
       game.deathFade = Math.min(1, (game.deathFade || 0) + 0.03);
@@ -3144,14 +3165,14 @@ function createGame() {
       return;
     }
     updatePlayer();
-    // Recompute Dijkstra flow field setiap 30 frame
+    
     if (game.flowFieldTimer <= 0) {
       const pc = cellOf(game.player.x, game.player.y);
       game.flowField = computeFlowField(pc.x, pc.y);
       game.flowFieldTimer = 30;
     }
     game.flowFieldTimer--;
-    // Bangun QuadTree musuh sekali per frame (Divide & Conquer spatial partitioning)
+    
     game.enemyQt = new QuadTree({ x: 0, y: 0, w: W, h: H });
     for (const e of game.enemies) game.enemyQt.insert({ x: e.x, y: e.y, entity: e });
     updateEnemies();
@@ -3225,7 +3246,7 @@ function createGame() {
       mouse.down = true;
       mouse.justPressed = true;
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-      // Handle overlay button clicks
+      
       if (game && game.overlayButtons) {
         for (const btn of game.overlayButtons) {
           if (mouse.x >= btn.x && mouse.x <= btn.x + btn.w &&
@@ -3256,7 +3277,7 @@ function createGame() {
 
   fit();
   bind();
-  resetGame(true); // start paused — countdown in game.html will unpause
+  resetGame(true); 
   loop();
   return {
     canvas,

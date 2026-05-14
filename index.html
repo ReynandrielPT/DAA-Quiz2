@@ -40,7 +40,6 @@
       </div>
     </main>
 
-    <!-- Hidden compat spans -->
     <div style="display:none">
       <span id="bestScore"></span><span id="bestWave"></span>
       <span id="menuWeapon"></span><span id="menuArmor"></span>
@@ -50,7 +49,6 @@
     <script src="min-heap.js"></script>
     <script src="app.js"></script>
     <script>
-      // Animated starfield on menu canvas
       const c = document.getElementById('starCanvas');
       const cx = c.getContext('2d');
       const stars = Array.from({length: 160}, () => ({
