@@ -6,17 +6,17 @@
     <title>Voidfront — Enemy Dictionary</title>
     <link rel="stylesheet" href="styles.css" />
     <style>
-      .enemy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-      .enemy-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-      .enemy-card canvas { border-radius: 6px; background: rgba(0,0,0,0.3); }
-      .enemy-card h4 { margin: 0; font-size: 14px; color: var(--text); letter-spacing: .06em; }
-      .enemy-card p { margin: 0; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.5; }
-      .stat-bar-wrap { width: 100%; }
-      .stat-label { font-size: 10px; color: var(--muted); margin-bottom: 2px; letter-spacing: .06em; }
-      .stat-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; }
-      .stat-bar-fill { height: 100%; border-radius: 2px; }
-      .section-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
-      .tier-badge { font-size: 10px; letter-spacing: .1em; padding: 2px 8px; border-radius: 4px; background: rgba(255,104,125,0.18); border: 1px solid rgba(255,104,125,0.35); color: #ff9ea8; }
+      .enemy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+      .enemy-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      .enemy-card canvas { border-radius: 8px; background: rgba(0,0,0,0.3); margin-bottom: 4px; }
+      .enemy-card h4 { margin: 0; font-size: 18px; color: var(--text); letter-spacing: .06em; font-weight: 800; }
+      .enemy-card p { margin: 0; font-size: 13px; color: var(--text); text-align: center; line-height: 1.6; font-weight: 500; }
+      .stat-bar-wrap { width: 100%; margin-top: 4px; }
+      .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; letter-spacing: .06em; font-weight: 600; }
+      .stat-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; }
+      .stat-bar-fill { height: 100%; border-radius: 3px; }
+      .section-label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 30px 0 14px; font-weight: 700; }
+      .tier-badge { font-size: 11px; letter-spacing: .12em; padding: 3px 10px; border-radius: 5px; background: rgba(255,104,125,0.18); border: 1px solid rgba(255,104,125,0.35); color: #ff9ea8; font-weight: 700; margin-bottom: 4px; }
     </style>
   </head>
   <body data-page="enemies">

@@ -502,18 +502,18 @@ function renderShopPage() {
       return `<div class="weapon-card" style="background:${bgStyle};border:1px solid ${borderStyle}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
           <div>
-            <span class="weapon-kind-badge">${kindLabel}</span>
-            <div style="font-size:15px;font-weight:bold;color:${equipped ? 'var(--gold)' : 'var(--text)'};margin-top:5px">${item.name}</div>
+            <span class="weapon-kind-badge" style="font-size:11px; font-weight:700;">${kindLabel}</span>
+            <div style="font-size:18px;font-weight:900;color:${equipped ? 'var(--gold)' : 'var(--text)'};margin-top:5px;letter-spacing:0.02em;">${item.name}</div>
           </div>
-          <div style="font-size:11px;text-align:right;color:${!owned ? 'var(--gold)' : 'var(--accent)'}">
+          <div style="font-size:13px;text-align:right;color:${!owned ? 'var(--gold)' : 'var(--accent)'};font-weight:700;">
             ${!owned ? (item.price === 0 ? "FREE" : `${item.price}c`) : (equipped ? "✓ ON" : "Owned")}
           </div>
         </div>
-        <p style="margin:0 0 10px;font-size:11px;color:var(--muted);line-height:1.45">${item.desc}</p>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--text);line-height:1.5;font-weight:500;">${item.desc}</p>
         ${statBar("DMG", item.dmgStat || 0.3, "#ff687d")}
         ${statBar("SPD", item.spdStat || 0.5, "#69efcf")}
         ${statBar("RNG", item.rngStat || 0.5, "#8bc8ff")}
-        <button data-id="${id}" data-type="ownedWeapons" ${equipped ? "disabled" : ""} style="width:100%;margin-top:10px;padding:8px;border-radius:8px;font-size:12px;letter-spacing:.04em">${label}</button>
+        <button data-id="${id}" data-type="ownedWeapons" ${equipped ? "disabled" : ""} style="width:100%;margin-top:10px;padding:10px;border-radius:10px;font-size:14px;letter-spacing:.05em;font-weight:800;">${label}</button>
       </div>`;
     }).join("");
     weaponsEl.innerHTML = `<div class="weapon-grid">${cards}</div>`;
@@ -525,14 +525,14 @@ function renderShopPage() {
       const equipped = profile.equippedArmor === id;
       const label = owned ? (equipped ? "Equipped" : "Equip") : (item.price === 0 ? "Take" : `Buy — ${item.price}c`);
       return `<div class="weapon-card" style="background:${equipped ? 'rgba(255,211,109,0.07)' : 'rgba(255,255,255,0.03)'};border:1px solid ${equipped ? 'var(--gold)' : owned ? 'rgba(105,239,207,0.35)' : 'rgba(255,255,255,0.1)'}">
-        <div style="font-size:15px;font-weight:bold;color:${equipped ? 'var(--gold)' : 'var(--text)'};margin-bottom:6px">${item.name}</div>
-        <p style="margin:0 0 10px;font-size:11px;color:var(--muted);line-height:1.45">${item.desc}</p>
-        <div style="font-size:12px;color:var(--muted);line-height:1.8">
-          <div>HP <b style="color:var(--text)">+${item.hp}</b></div>
-          <div>Speed <b style="color:var(--text)">${item.speed >= 0 ? '+' : ''}${item.speed}</b></div>
-          <div>Damage cut <b style="color:var(--text)">${Math.round(item.reduction*100)}%</b></div>
+        <div style="font-size:18px;font-weight:900;color:${equipped ? 'var(--gold)' : 'var(--text)'};margin-bottom:8px;letter-spacing:0.02em;">${item.name}</div>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--text);line-height:1.5;font-weight:500;">${item.desc}</p>
+        <div style="font-size:14px;color:var(--muted);line-height:1.8;font-weight:600;">
+          <div style="display:flex;justify-content:space-between"><span>HP</span><b style="color:var(--accent)">+${item.hp}</b></div>
+          <div style="display:flex;justify-content:space-between"><span>Speed</span><b style="color:var(--accent2)">${item.speed >= 0 ? '+' : ''}${item.speed}</b></div>
+          <div style="display:flex;justify-content:space-between"><span>Damage cut</span><b style="color:var(--gold)">${Math.round(item.reduction*100)}%</b></div>
         </div>
-        <button data-id="${id}" data-type="ownedArmor" ${equipped ? "disabled" : ""} style="width:100%;margin-top:10px;padding:8px;border-radius:8px;font-size:12px">${label}</button>
+        <button data-id="${id}" data-type="ownedArmor" ${equipped ? "disabled" : ""} style="width:100%;margin-top:14px;padding:10px;border-radius:10px;font-size:14px;font-weight:800;letter-spacing:.05em;">${label}</button>
       </div>`;
     }).join("");
     armorEl.innerHTML = `<div style="display:grid;gap:12px">${cards}</div>`;
@@ -774,9 +774,9 @@ function renderAttributesPage() {
           background:${bc};color:#050814;border-radius:3px;padding:1px 3px;
           letter-spacing:.04em;line-height:1.4;pointer-events:none">${slot}</div>` : "";
 
-    const nameLabel = `<div style="position:absolute;left:${p.x - 26}px;top:${p.y + R + 4}px;
-      width:52px;text-align:center;font-size:7.5px;line-height:1.2;pointer-events:none;
-      color:${owned ? bc : available ? 'rgba(157,177,210,0.6)' : 'rgba(157,177,210,0.22)'}">${s.name}</div>`;
+    const nameLabel = `<div style="position:absolute;left:${p.x - 30}px;top:${p.y + R + 6}px;
+      width:60px;text-align:center;font-size:10px;font-weight:700;line-height:1.2;pointer-events:none;
+      color:${owned ? bc : available ? 'rgba(157,177,210,0.85)' : 'rgba(157,177,210,0.35)'}">${s.name}</div>`;
 
     return `<div data-nodeid="${s.id}"
       style="position:absolute;left:${p.x - R}px;top:${p.y - R}px;
@@ -785,7 +785,7 @@ function renderAttributesPage() {
         opacity:${op};cursor:pointer;display:flex;align-items:center;justify-content:center;
         box-sizing:border-box;transition:transform .12s,box-shadow .15s;z-index:2">
       ${badge}
-      <span style="font-size:9px;font-weight:bold;color:${textCol};
+      <span style="font-size:11px;font-weight:900;color:${textCol};
         letter-spacing:.05em;pointer-events:none">${abbr}</span>
     </div>${nameLabel}`;
   }).join("");
@@ -879,13 +879,13 @@ function renderAttributesPage() {
     }
 
     panel.innerHTML = `
-      <div style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:${bc};opacity:0.7;margin-bottom:4px">${s.branch}</div>
-      <div style="font-size:15px;font-weight:bold;color:${titleCol};margin-bottom:2px">${s.name}</div>
-      <div style="font-size:10px;color:${typeCol};letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px">${s.type}${cdStr}</div>
-      <div style="height:1px;background:rgba(255,255,255,0.07);margin-bottom:10px"></div>
-      <div style="font-size:12px;color:var(--muted);line-height:1.6">${s.desc}</div>
-      <div style="height:1px;background:rgba(255,255,255,0.07);margin:10px 0 8px"></div>
-      <div style="font-size:11px;color:${(owned || !canBuy) ? 'var(--muted)' : bc};margin-bottom:10px">
+      <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:${bc};opacity:0.8;margin-bottom:6px;font-weight:700;">${s.branch}</div>
+      <div style="font-size:18px;font-weight:900;color:${titleCol};margin-bottom:4px;letter-spacing:0.01em;">${s.name}</div>
+      <div style="font-size:12px;color:${typeCol};letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;font-weight:600;">${s.type}${cdStr}</div>
+      <div style="height:1px;background:rgba(255,255,255,0.1);margin-bottom:12px"></div>
+      <div style="font-size:14px;color:var(--text);line-height:1.6;font-weight:500;">${s.desc}</div>
+      <div style="height:1px;background:rgba(255,255,255,0.1);margin:12px 0 10px"></div>
+      <div style="font-size:13px;color:${(owned || !canBuy) ? 'var(--muted)' : bc};margin-bottom:12px;font-weight:700;">
         ${owned ? "✓ Unlocked" : `Cost: ${s.cost} SP`}
       </div>
       ${action}`;
